@@ -1,0 +1,4 @@
+# Backup files and folders
+**/Backups/
+**/*backup*.json
+ScoresApp/VS_scores_backup_*.json

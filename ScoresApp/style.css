@@ -1,0 +1,261 @@
+/* === 1. Kleuren per spel (score en punten) === */
+.gp0 { background-color: #f0f8ff; } /* lichtblauw */
+.gp1 { background-color: #ffffff; } /* wit */
+
+/* === 2. Algemene body en basis elementen === */
+body {
+  font-family: Arial, sans-serif;
+  margin: 1em;
+  background-color: #eef3f9;
+}
+
+/* Standaard stijl voor alle knoppen, invoervelden en selecties */
+input, select, button {
+  margin: 0.2em 0;
+  padding: 0.3em;
+}
+
+/* === 3. Tabellen === */
+table {
+  border-collapse: collapse;
+  margin-top: 1em;
+  width: 100%;
+}
+
+th, td {
+  border: 1px solid #ccc;
+  padding: 0.3em;
+  text-align: center;
+}
+
+th {
+  background-color: #eee;
+}
+
+/* === 4. Tabs en tabbladen === */
+.tabcontent {
+  display: none;
+  animation: fadeInTab 0.4s;
+}
+
+.tablinks {
+  margin-right: 0.5em;
+  cursor: pointer;
+  padding: 0.5em 1em;
+  background-color: #ddd;
+  border: none;
+}
+
+.tablinks.active {
+  background-color: #bbb;
+}
+
+/* === 5. Score input disabled style === */
+#scoreInput:disabled {
+  background-color: #eee;
+}
+
+/* === 6. Formulier labels en velden uitlijning === */
+/* Zorgt dat alle labels netjes uitgelijnd zijn */
+.tabcontent label {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 0;
+  margin-left: 0;
+  padding-left: 30px; /* Specifiek: labeltekst 30px van links */
+}
+
+/* Label tekst breedte */
+.tabcontent label > span,
+.tabcontent label > strong,
+.tabcontent label > b {
+  width: 180px;
+  display: inline-block;
+  text-align: left;
+}
+
+/* Input/select velden uitlijning */
+.tabcontent label > input,
+.tabcontent label > select {
+  position: relative;
+  left: 30px;
+  width: 100px;
+  min-width: 250px;
+  max-width: 250px;
+  box-sizing: border-box;
+  margin-left: 0;
+}
+
+/* Teamnaam display naast teamnummer, zelfde uitlijning als input/select */
+#scoreTeamNameDisplay {
+  position: relative;
+  left: 30px;
+  min-width: 250px;
+  max-width: 250px;
+  width: 100px;
+  box-sizing: border-box;
+  margin-left: 10px;
+  display: inline-block;
+  font-weight: bold;
+  color: #333;
+  text-align: left;
+}
+
+/* === 7. Speciale knoppen === */
+.special-btn {
+  font-size: 0.7em;
+  padding: 0.2em 0.5em;
+  color: #666;
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  cursor: pointer;
+}
+
+/* === 8. Hoofdtabel voor resultaten === */
+.main-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  text-align: left;
+}
+
+.main-table th,
+.main-table td {
+  border: 1px solid #ccc;
+  padding: 8px 12px;
+}
+
+.main-table th {
+  background-color: #f0f0f0;
+  font-weight: bold;
+}
+
+/* === 9. Animaties voor tabbladen en scores === */
+@keyframes fadeInTab {
+  from { opacity: 0; transform: translateY(16px);}
+  to   { opacity: 1; transform: translateY(0);}
+}
+
+/* Animatie voor het toevoegen van een score */
+.score-added {
+  animation: highlightScore 0.8s;
+}
+
+@keyframes highlightScore {
+  0%   { background: #e0ffe0; }
+  100% { background: transparent; }
+}
+
+/* === 10. Layout containers voor tabellen === */
+#teamsList,
+#gameList,
+#scoreTableContainer {
+  position: static;
+  top: auto;
+  left: auto;
+  right: auto;
+  width: 100%;
+  margin: 24px 0 0 0; /* Ruimte boven de tabel */
+  z-index: auto;
+}
+
+/* Zet de hele sectie (titel + tabel) op vaste afstand van de bovenkant */
+.tabcontent .table-section {
+  margin-top: 60px; /* Pas dit aan naar wens, bv. 60px vanaf de bovenkant van het tabblad */
+}
+
+/* Zorg dat h3 en tabel direct aan elkaar vast zitten */
+.tabcontent .table-section h3 {
+  margin-bottom: 0;
+  margin-top: 0;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #resultsTab, #resultsTab * {
+    visibility: visible !important;
+  }
+  #resultsTab {
+    position: absolute !important;
+    left: 0; top: 0; width: 100%;
+    background: white;
+    zoom: 0.7;
+  }
+  #resultsTab button,
+  #resultsTab select,
+  #resultsTab label,
+  #resultsTab script {
+    display: none !important;
+  }
+  #browserWarning {
+    display: none !important;
+  }
+
+  .italic-text {
+  font-style: italic;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* === Layout voor header en tabbar === */
+.header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.header-logo {
+  height: 60px;
+}
+.header-title {
+  margin: 0;
+}
+.tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* === Resultaten header === */
+.results-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.results-logo {
+  height: 48px;
+}
+.results-title {
+  margin: 0;
+}
+
+/* Samenvatting van teams zonder score */
+.score-summary {
+  margin-top: 8px;
+  font-size: 0.95em;
+  color: #b00;
+}
+
+/* Waarschuwing voor browser compatibiliteit bovenaan de pagina */
+#browserWarning {
+  display: none;
+  background: #ffe0e0;
+  color: #900;
+  padding: 10px;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* Printing: landscape A4, try to include backgrounds, hide UI, scale to 70% */
+@page {
+  size: A4 landscape;
+  margin: 7mm;
+}

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teams en Spellen Scorebord</title>
+
+  <!-- Standaard styles en favicon -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/x-icon" href="logo.ico">
+
+  <!-- PapaParse voor CSV import/export -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+
+<body>
+  <!-- === Header met logo en titel === -->
+  <div class="header-bar">
+    <img src="logo.png" alt="Logo" class="header-logo" />
+    <h1 class="header-title">Volksspelen Scorebord</h1>
+  </div>
+
+  <!-- === Navigatie tabs en data knoppen === -->
+  <div class="tab-bar">
+    <button class="tablinks active" onclick="switchTab(event, 'teamsTab')">Teams</button>
+    <button class="tablinks" onclick="switchTab(event, 'gamesTab')">Spellen</button>
+    <button class="tablinks" onclick="switchTab(event, 'scoresTab')">Scores</button>
+    <button class="tablinks" onclick="switchTab(event, 'resultsTab')">Resultaten</button>
+    <!-- Download/Upload functionaliteit -->
+    <button onclick="downloadData()">Download data</button>
+    <label for="dataUploadInput">Upload bestand:</label>
+    <input id="dataUploadInput" type="file" accept=".json,.csv" onchange="uploadData(event)" title="Upload data (.json, .csv)" placeholder="Kies een .json of .csv bestand">
+  </div>
+
+  <!-- === Tab: Teams toevoegen === -->
+  <div id="teamsTab" class="tabcontent visible">
+    <h2>Teams Toevoegen</h2>
+    <label>
+      <span>Team Naam:</span>
+      <input type="text" id="teamNameInput" />
+    </label>
+    <label>
+      <span>Categorie:</span>
+      <select id="teamCategorySelect">
+        <option value="heren">Heren</option>
+        <option value="dames">Dames</option>
+        <option value="gemengd">Gemengd</option>
+      </select>
+    </label>
+    <label>
+      <span>Team Nummer (optioneel):</span>
+      <input type="number" id="teamNumberInput" min="1" />
+    </label>
+    <button id="addTeamBtn">Voeg Team Toe</button>
+    <button id="deleteAllTeamsBtn" class="special-btn">Verwijder alle teams</button>
+    <h3>Bestaande Teams</h3>
+    <div id="teamsList"></div>
+  </div>
+
+  <!-- === Tab: Spellen toevoegen === -->
+  <div id="gamesTab" class="tabcontent">
+    <h2>Spellen Toevoegen</h2>
+    <label>
+      <span>Spel Naam:</span>
+      <input type="text" id="gameNameInput" />
+    </label>
+    <label>
+      <span>Type:</span>
+      <select id="gameTypeSelect">
+        <option value="Punten">Punten</option>
+        <option value="Tijd">Tijd</option>
+      </select>
+    </label>
+    <br />
+    <button id="addGameBtn">Voeg Spel Toe</button>
+    <h3>Bestaande Spellen</h3>
+    <div id="gameList"></div>
+  </div>
+
+  <!-- === Tab: Scores invoeren === -->
+  <div id="scoresTab" class="tabcontent">
+    <h2>Scores Invoeren</h2>
+    <label>
+      <span>Kies Spel:</span>
+      <select id="selectGame"></select>
+    </label>
+    <br />
+    <label>
+      <span>Team Nummer:</span>
+      <input type="number" id="scoreTeamNumber" min="1" autocomplete="off" />
+      <span id="scoreTeamNameDisplay"></span>
+    </label>
+    <label>
+      <span>Score (<span id="scoreLabel">punten</span>):</span>
+      <input type="text" id="scoreInput" autocomplete="off" disabled />
+    </label>
+    <br />
+    <button id="scoreAddBtn" disabled>Voeg Score Toe</button>
+    <button id="resetScoresBtn" title="Reset alle scores" class="special-btn">Reset Scores</button>
+    <h3>Scores per Team</h3>
+    <div id="scoreTableContainer"></div>
+  </div>
+
+  <!-- === Tab: Resultaten === -->
+  <div id="resultsTab" class="tabcontent">
+    <div class="results-header">
+      <img src="logo.png" alt="Logo" class="results-logo" />
+      <h2 class="results-title">Resultaten Volksspelen <span id="currentYear"></span></h2>
+    </div>
+    <label>
+      Sorteer op:
+      <select id="sortResultsSelect">
+        <option value="punten">Punten (hoog naar laag)</option>
+        <option value="nummer">Teamnummer (laag naar hoog)</option>
+        <option value="categorie">Categorie (Man/Vrouw met hoogste punten eerst)</option>
+      </select>
+    </label>
+    <button id="printResultsBtn">Print</button>
+    <span class="italic-text no-print">Gebruik "Liggend" en Schaal op 70%; Sla op als PDF</span>
+    <button id="generateRandomResultsBtn" class="special-btn">Genereer willekeurige uitslagen</button>
+    <div id="results"></div>
+  </div>
+
+  <!-- Browser waarschuwing -->
+  <div id="browserWarning">
+  Let op: Deze applicatie werkt het beste in Microsoft Edge of Google Chrome.
+</div>
+
+  <!-- === JavaScript functionaliteit === -->
+  <script src="script.js"></script>
+</body>
+</html>
