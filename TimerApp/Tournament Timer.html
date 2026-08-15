@@ -144,8 +144,13 @@
         }
 
         .countdown-critical-value {
-            color: #ff9800;
+            color: #d32f2f !important;
             font-weight: bold;
+            animation: flash-text 0.5s infinite;
+        }
+
+        .pause-countdown-critical-value {
+            color: #ffeb3b !important;
         }
 
         @keyframes flash-background {
@@ -154,6 +159,15 @@
             }
             50% { 
                 opacity: 0.6;
+            }
+        }
+
+        @keyframes flash-text {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.35;
             }
         }
 
@@ -2358,6 +2372,7 @@
             if (timeUntilNext) {
                 timeUntilNext.textContent = isRealtimeWaiting ? timeUntilNext.textContent : '00:00';
                 timeUntilNext.classList.remove('countdown-critical-value');
+                timeUntilNext.classList.remove('pause-countdown-critical-value');
                 timeUntilNext.style.color = '';
                 timeUntilNext.style.fontWeight = '';
             }
@@ -2453,6 +2468,7 @@
 
                 if (timeUntilNext) {
                     timeUntilNext.classList.remove('countdown-critical-value');
+                    timeUntilNext.classList.remove('pause-countdown-critical-value');
                     timeUntilNext.style.color = '';
                     timeUntilNext.style.fontWeight = '';
                 }
@@ -2476,6 +2492,8 @@
                 // Add critical countdown effect when < 10 seconds
                 if (timeRemaining <= 10 && timeRemaining > 0) {
                     timeCard.classList.add('countdown-critical');
+                    timeUntilNext.classList.add('countdown-critical-value');
+                    timeUntilNext.classList.toggle('pause-countdown-critical-value', currentItem.isPause);
                     
                     const wholeSecond = Math.floor(timeRemaining);
                     if (wholeSecond !== lastCountdownSecond) {
@@ -2484,6 +2502,8 @@
                     }
                 } else {
                     timeCard.classList.remove('countdown-critical');
+                    timeUntilNext.classList.remove('countdown-critical-value');
+                    timeUntilNext.classList.remove('pause-countdown-critical-value');
                 }
 
                 const mins = Math.floor(timeRemaining / 60);
@@ -2524,6 +2544,7 @@
 
                 if (timeUntilNext) {
                     timeUntilNext.classList.remove('countdown-critical-value');
+                    timeUntilNext.classList.remove('pause-countdown-critical-value');
                     if (!isRealtimeWaiting && !isRealtimeScheduledResume && !isRealtimeScheduledRestart) {
                         timeUntilNext.textContent = '00:00';
                     }
@@ -2693,16 +2714,11 @@
                 startFlashAlerted = false;
                 resumeFlashAlerted = false;
                 restartFlashAlerted = false;
-                const hasRunningStageCountdown = isRunning && currentIndex >= 0 && tournamentStartOffset !== null;
+                const hasRunningStageCountdown = isRunning && currentIndex >= 0 && currentIndex < schedule.length - 1 && tournamentStartOffset !== null;
                 if (hasRunningStageCountdown) {
                     timeCard?.classList.remove('countdown-critical');
                     if (timeCardHeading) {
                         timeCardHeading.textContent = 'Time Until Next';
-                    }
-                    if (timeUntilNext) {
-                        timeUntilNext.classList.remove('countdown-critical-value');
-                        timeUntilNext.style.color = '';
-                        timeUntilNext.style.fontWeight = '';
                     }
                 } else {
                     timeCard?.classList.remove('countdown-critical');
@@ -2711,6 +2727,7 @@
                     }
                     if (timeUntilNext) {
                         timeUntilNext.classList.remove('countdown-critical-value');
+                        timeUntilNext.classList.remove('pause-countdown-critical-value');
                         timeUntilNext.style.color = '';
                         timeUntilNext.style.fontWeight = '';
                     }
