@@ -715,6 +715,31 @@ function uploadData(event) {
   const file = event.target.files[0];
   if (!file) return;
 
+  const isJSON = file.name.toLowerCase().endsWith('.json');
+  const isCSV = file.name.toLowerCase().endsWith('.csv');
+  const importStatus = document.getElementById('importStatus');
+
+  if (!isJSON && !isCSV) {
+    importStatus.textContent = 'Import mislukt';
+    importStatus.className = 'import-status import-error';
+    event.target.value = '';
+    alert('Ongeldig bestand: alleen .json- en .csv-bestanden kunnen worden geimporteerd.');
+    return;
+  }
+
+  const warning = isCSV
+    ? 'Let op: deze CSV-import vervangt de huidige gegevens en wist alle huidige scores. Doorgaan?'
+    : 'Let op: deze JSON-import vervangt de huidige gegevens. De scores worden vervangen door de scores uit de backup. Doorgaan?';
+  if (!confirm(warning)) {
+    importStatus.textContent = 'Import geannuleerd';
+    importStatus.className = 'import-status';
+    event.target.value = '';
+    return;
+  }
+
+  importStatus.textContent = 'Importeren...';
+  importStatus.className = 'import-status';
+
   const reader = new FileReader();
   reader.onload = function (e) {
     let content = e.target.result;
@@ -725,12 +750,7 @@ function uploadData(event) {
     }
 
     try {
-      const isJSON = file.name.toLowerCase().endsWith('.json');
-      const isCSV = file.name.toLowerCase().endsWith('.csv');
-
-      if (!isJSON && !isCSV) {
-        throw new Error('Onbekend bestandstype (alleen .json of .csv).');
-      }
+      let importMessage;
 
       if (isJSON) {
         // ===== JSON =====
@@ -741,6 +761,7 @@ function uploadData(event) {
         if (!data.teams || !data.games || !data.scores) {
           throw new Error('JSON moet de velden "teams", "games" en/of "scores" bevatten.');
         }
+        importMessage = `Backup van ${getBackupDate(file.name)} geimporteerd (${teams.length} teams, ${games.length} spellen)`;
       } else {
         // ===== CSV =====
         let delimiter = ';';
@@ -788,6 +809,7 @@ function uploadData(event) {
             throw new Error('CSV bevat geen geldige spellen. Gebruik type "Punten" of "Tijd".');
           }
           scores = {};
+          importMessage = `${games.length} spellen geimporteerd`;
         } else if (!isNaN(Number(rows[0][0])) && rows[0].length >= 3) {
           // CSV zonder header
           teams = rows.map(r => ({
@@ -814,6 +836,7 @@ function uploadData(event) {
 
         teams = teams.filter(t => Number.isFinite(t.number) && t.name);
         scores = {};
+        if (!importMessage) importMessage = `${teams.length} teams geimporteerd`;
       }
 
       saveData();
@@ -821,9 +844,13 @@ function uploadData(event) {
       renderGames();
       updateScoreTable();
       updateResults();
+      importStatus.textContent = importMessage;
+      importStatus.className = 'import-status import-success';
 
     } catch (err) {
       console.error('Fout bij inladen bestand:', err);
+      importStatus.textContent = 'Import mislukt';
+      importStatus.className = 'import-status import-error';
       alert('Ongeldig bestand: ' + (err?.message || err));
     }
   };
@@ -846,6 +873,15 @@ function normalizeCategory(val) {
   if (v.startsWith('dames')) return 'dames';
   if (v.startsWith('gemengd')) return 'gemengd';
   return v;
+}
+
+/**
+ * Haalt de datum en tijd uit een backup-bestandsnaam.
+ */
+function getBackupDate(fileName) {
+  const match = fileName.match(/(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})/);
+  if (!match) return fileName;
+  return `${match[3]}-${match[2]}-${match[1]} ${match[4]}:${match[5]}:${match[6]}`;
 }
 
 /**
@@ -1006,5 +1042,22 @@ document.getElementById('deleteAllTeamsBtn').addEventListener('click', function 
     updateResults();
     saveData();
     alert('Alle teams zijn verwijderd.');
+  }
+});
+
+// === 17. Spellen verwijderen functionaliteit ===
+
+/**
+ * Verwijdert alle spellen en bijbehorende scores.
+ */
+document.getElementById('deleteAllGamesBtn').addEventListener('click', function () {
+  if (confirm('Weet je zeker dat je alle spellen wilt verwijderen? Dit zal ook alle scores verwijderen. Dit kan niet ongedaan gemaakt worden.')) {
+    games = [];
+    scores = {};
+    renderGames();
+    updateScoreTable();
+    updateResults();
+    saveData();
+    alert('Alle spellen zijn verwijderd.');
   }
 });

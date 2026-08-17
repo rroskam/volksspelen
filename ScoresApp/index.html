@@ -28,9 +28,12 @@
     <button class="tablinks" onclick="switchTab(event, 'scoresTab')">Scores</button>
     <button class="tablinks" onclick="switchTab(event, 'resultsTab')">Resultaten</button>
     <!-- Download/Upload functionaliteit -->
-    <button onclick="downloadData()">Download data</button>
-    <label for="dataUploadInput">Upload bestand:</label>
-    <input id="dataUploadInput" type="file" accept=".json,.csv" onchange="uploadData(event)" title="Upload data (.json, .csv). CSV: teams met number,name,category of spellen met name,type" placeholder="Kies een .json of .csv bestand">
+    <div class="data-actions">
+      <button class="data-action-button" onclick="downloadData()">Maak backup</button>
+      <label for="dataUploadInput" class="data-action-button">Importeer bestand</label>
+      <input id="dataUploadInput" type="file" accept=".json,.csv" onchange="uploadData(event)" title="Upload data (.json, .csv). CSV: teams met number,name,category of spellen met name,type">
+      <span id="importStatus" class="import-status" role="status" aria-live="polite"></span>
+    </div>
   </div>
 
   <!-- === Tab: Teams toevoegen === -->
@@ -74,6 +77,7 @@
     </label>
     <br />
     <button id="addGameBtn">Voeg Spel Toe</button>
+    <button id="deleteAllGamesBtn" class="special-btn">Verwijder alle spellen</button>
     <h3>Bestaande Spellen</h3>
     <div id="gameList"></div>
   </div>

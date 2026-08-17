@@ -50,6 +50,48 @@ th {
   background-color: #bbb;
 }
 
+#dataUploadInput {
+  display: none;
+}
+
+.data-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 24px;
+  padding-left: 16px;
+  border-left: 1px solid #bbb;
+}
+
+.data-action-button {
+  display: inline-block;
+  cursor: pointer;
+  background-color: #ddd;
+  border: 1px solid #bbb;
+  padding: 0.3em 0.6em;
+  font: inherit;
+  line-height: normal;
+}
+
+.data-action-button:hover {
+  background-color: #ccc;
+}
+
+.import-status {
+  min-width: 12em;
+  color: #555;
+}
+
+.import-success {
+  color: #176b2c;
+  font-weight: bold;
+}
+
+.import-error {
+  color: #a00;
+  font-weight: bold;
+}
+
 /* === 5. Score input disabled style === */
 #scoreInput:disabled {
   background-color: #eee;
@@ -85,6 +127,12 @@ th {
   max-width: 250px;
   box-sizing: border-box;
   margin-left: 0;
+}
+
+#sortResultsSelect {
+  width: 330px;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 /* Teamnaam display naast teamnummer, zelfde uitlijning als input/select */
