@@ -30,7 +30,7 @@
     <!-- Download/Upload functionaliteit -->
     <button onclick="downloadData()">Download data</button>
     <label for="dataUploadInput">Upload bestand:</label>
-    <input id="dataUploadInput" type="file" accept=".json,.csv" onchange="uploadData(event)" title="Upload data (.json, .csv)" placeholder="Kies een .json of .csv bestand">
+    <input id="dataUploadInput" type="file" accept=".json,.csv" onchange="uploadData(event)" title="Upload data (.json, .csv). CSV: teams met number,name,category of spellen met name,type" placeholder="Kies een .json of .csv bestand">
   </div>
 
   <!-- === Tab: Teams toevoegen === -->
@@ -117,7 +117,7 @@
       </select>
     </label>
     <button id="printResultsBtn">Print</button>
-    <span class="italic-text no-print">Gebruik "Liggend" en Schaal op 70%; Sla op als PDF</span>
+    <span class="italic-text no-print">Gebruik Opslaan als PDF als printer</span>
     <button id="generateRandomResultsBtn" class="special-btn">Genereer willekeurige uitslagen</button>
     <div id="results"></div>
   </div>

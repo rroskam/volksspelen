@@ -771,9 +771,24 @@ function uploadData(event) {
         if (rows.length === 0) throw new Error('CSV bevat geen regels.');
         if (rows.length === 1) throw new Error('CSV bevat alleen een header of te weinig data.');
 
-        const firstRowLooksLikeData = !isNaN(Number(rows[0][0])) && rows[0].length >= 3;
+        const rawHeader = rows[0].map(h => (h ?? '').toString().trim().toLowerCase());
+        const gameNameIdx = rawHeader.indexOf('name') !== -1 ? rawHeader.indexOf('name') :
+          (rawHeader.indexOf('naam') !== -1 ? rawHeader.indexOf('naam') :
+            (rawHeader.indexOf('spelnaam') !== -1 ? rawHeader.indexOf('spelnaam') : rawHeader.indexOf('spel')));
+        const gameTypeIdx = rawHeader.indexOf('type');
+        const isGameCsv = gameNameIdx !== -1 && gameTypeIdx !== -1;
 
-        if (firstRowLooksLikeData) {
+        if (isGameCsv) {
+          // CSV met spellen: name/type (of naam/spel/type)
+          games = rows.slice(1).map(r => ({
+            name: String(r[gameNameIdx] ?? '').trim(),
+            type: normalizeGameType(r[gameTypeIdx])
+          })).filter(game => game.name && game.type);
+          if (games.length === 0) {
+            throw new Error('CSV bevat geen geldige spellen. Gebruik type "Punten" of "Tijd".');
+          }
+          scores = {};
+        } else if (!isNaN(Number(rows[0][0])) && rows[0].length >= 3) {
           // CSV zonder header
           teams = rows.map(r => ({
             number: Number(r[0]),
@@ -782,7 +797,6 @@ function uploadData(event) {
           }));
         } else {
           // CSV met header
-          const rawHeader = rows[0].map(h => (h ?? '').toString().trim().toLowerCase());
           const numberIdx = rawHeader.indexOf('number') !== -1 ? rawHeader.indexOf('number') : rawHeader.indexOf('nummer');
           const nameIdx = rawHeader.indexOf('name') !== -1 ? rawHeader.indexOf('name') : rawHeader.indexOf('naam');
           const categoryIdx = rawHeader.indexOf('category') !== -1 ? rawHeader.indexOf('category') : rawHeader.indexOf('samenstelling');
@@ -814,7 +828,7 @@ function uploadData(event) {
     }
   };
 
-  reader.readAsText(file);
+  reader.readAsText(file, 'UTF-8');
 
   // Reset file input so change event fires again for same file
   event.target.value = '';
@@ -832,6 +846,16 @@ function normalizeCategory(val) {
   if (v.startsWith('dames')) return 'dames';
   if (v.startsWith('gemengd')) return 'gemengd';
   return v;
+}
+
+/**
+ * Normaliseert het speltype uit een CSV naar de interne waarden.
+ */
+function normalizeGameType(val) {
+  const v = String(val ?? '').trim().toLowerCase();
+  if (v === 'punten') return 'Punten';
+  if (v === 'tijd' || v === 'time') return 'Tijd';
+  return '';
 }
 
 /**

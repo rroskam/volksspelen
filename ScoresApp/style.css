@@ -183,6 +183,8 @@ th {
     left: 0; top: 0; width: 100%;
     background: white;
     zoom: 0.7;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
   #resultsTab button,
   #resultsTab select,
@@ -254,7 +256,7 @@ th {
   font-weight: bold;
 }
 
-/* Printing: landscape A4, try to include backgrounds, hide UI, scale to 70% */
+/* Printing: landscape A4 with backgrounds enabled */
 @page {
   size: A4 landscape;
   margin: 7mm;
