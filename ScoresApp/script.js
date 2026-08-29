@@ -3,6 +3,7 @@ let teams = [];
 let games = [];
 let scores = {};
 let scoresBackup = {};
+let disqualifications = {};
 let editingTeamNumber = null;
 let editingGameIndex = null;
 
@@ -17,6 +18,7 @@ function saveData() {
   localStorage.setItem('teams', JSON.stringify(teams));
   localStorage.setItem('games', JSON.stringify(games));
   localStorage.setItem('scores', JSON.stringify(scores));
+  localStorage.setItem('disqualifications', JSON.stringify(disqualifications));
 }
 
 /**
@@ -26,10 +28,12 @@ function loadData() {
   const teamsData = localStorage.getItem('teams');
   const gamesData = localStorage.getItem('games');
   const scoresData = localStorage.getItem('scores');
+  const disqualificationsData = localStorage.getItem('disqualifications');
 
   if (teamsData) teams = JSON.parse(teamsData);
   if (gamesData) games = JSON.parse(gamesData);
   if (scoresData) scores = JSON.parse(scoresData);
+  if (disqualificationsData) disqualifications = JSON.parse(disqualificationsData);
 }
 
 // === 3. Tab functionaliteit ===
@@ -203,6 +207,9 @@ function removeTeam(number) {
   Object.keys(scores).forEach(gameIndex => {
     if (scores[gameIndex]) delete scores[gameIndex][number];
   });
+  Object.keys(disqualifications).forEach(gameIndex => {
+    if (disqualifications[gameIndex]) delete disqualifications[gameIndex][number];
+  });
   if (editingTeamNumber === number) cancelEditTeam();
   renderTeams();
   renderGames();
@@ -360,6 +367,7 @@ function removeGame(index) {
   if (index >= 0 && index < games.length) {
     delete games[index];
     delete scores[index];
+    delete disqualifications[index];
     if (editingGameIndex === index) cancelEditGame();
     renderGames();
     updateScoreTable();
@@ -373,6 +381,7 @@ const selectGame = document.getElementById('selectGame');
 const scoreTeamNumber = document.getElementById('scoreTeamNumber');
 const scoreInput = document.getElementById('scoreInput');
 const scoreAddBtn = document.getElementById('scoreAddBtn');
+const disqualifyBtn = document.getElementById('disqualifyBtn');
 const scoreLabelSpan = document.getElementById('scoreLabel');
 
 selectGame.addEventListener('change', () => {
@@ -391,11 +400,13 @@ function updateScoreLabel() {
   if (isNaN(gameIndex) || !games[gameIndex]) {
     scoreInput.disabled = true;
     scoreAddBtn.disabled = true;
+    disqualifyBtn.disabled = true;
     scoreLabelSpan.textContent = 'punten';
     return;
   }
   scoreInput.disabled = false;
   scoreAddBtn.disabled = false;
+  disqualifyBtn.disabled = false;
   scoreLabelSpan.textContent = games[gameIndex].type === 'Tijd' ? 'tijd (bijv. 1.23)' : 'punten';
 }
 
@@ -406,6 +417,13 @@ function resetScoreInput() {
   scoreTeamNumber.value = '';
   scoreInput.value = '';
   scoreTeamNumber.focus();
+}
+
+/**
+ * Controleert of een team gediskwalificeerd is voor een bepaald spel.
+ */
+function isDisqualified(gameIndex, teamNr) {
+  return !!(disqualifications[gameIndex] && disqualifications[gameIndex][teamNr]);
 }
 
 /**
@@ -433,10 +451,10 @@ function updateScoreTable() {
   } else {
     let html = '<table class="main-table"><thead><tr><th>Team Nr</th><th>Naam</th><th>Categorie</th><th>Score</th></tr></thead><tbody>';
     teamsWithScore.forEach(t => {
-      html += `<tr><td>${t.number}</td><td>${t.name}</td><td>${t.category}</td><td>${games[gameIndex].type === 'Tijd'
-          ? formatSecondsToMinutes(gscores[t.number])
-          : gscores[t.number]
-        }</td></tr>`;
+      const scoreDisplay = isDisqualified(gameIndex, t.number)
+        ? 'Gediskwalificeerd'
+        : (games[gameIndex].type === 'Tijd' ? formatSecondsToMinutes(gscores[t.number]) : gscores[t.number]);
+      html += `<tr><td>${t.number}</td><td>${t.name}</td><td>${t.category}</td><td>${scoreDisplay}</td></tr>`;
     });
     html += '</tbody></table>';
     container.innerHTML = html;
@@ -555,6 +573,7 @@ function actuallyAddScore(gameIndex, teamNr) {
 
   if (!scores[gameIndex]) scores[gameIndex] = {};
   scores[gameIndex][teamNr] = valScore;
+  if (disqualifications[gameIndex]) delete disqualifications[gameIndex][teamNr];
 
   updateScoreTable();
   resetScoreInput();
@@ -565,6 +584,47 @@ function actuallyAddScore(gameIndex, teamNr) {
 
 // Eventlistener voor score toevoegen
 scoreAddBtn.addEventListener('click', addScore);
+
+/**
+ * Diskwalificeert het geselecteerde team voor het gekozen spel.
+ * Levert altijd 0 punten op, ongeacht de (sentinel) score die getoond wordt.
+ */
+function disqualifyTeam() {
+  const gameIndex = Number(selectGame.value);
+  if (isNaN(gameIndex) || !games[gameIndex]) return;
+
+  const teamNr = Number(scoreTeamNumber.value);
+  if (!teams.some(t => t.number === teamNr)) {
+    alert('Teamnummer bestaat niet.');
+    scoreTeamNumber.focus();
+    return;
+  }
+
+  if (
+    scores[gameIndex] &&
+    scores[gameIndex][teamNr] !== undefined &&
+    scores[gameIndex][teamNr] !== null &&
+    scores[gameIndex][teamNr] !== '' &&
+    !confirm('Voor dit team is al een score ingevoerd voor dit spel.\nWeet je zeker dat je dit team wilt diskwalificeren?')
+  ) {
+    scoreTeamNumber.focus();
+    return;
+  }
+
+  if (!scores[gameIndex]) scores[gameIndex] = {};
+  // Sentinel score: 0:00 bij Tijd, -1 bij Punten, zodat een echte 0-score altijd hoger eindigt
+  scores[gameIndex][teamNr] = games[gameIndex].type === 'Tijd' ? 0 : -1;
+  if (!disqualifications[gameIndex]) disqualifications[gameIndex] = {};
+  disqualifications[gameIndex][teamNr] = true;
+
+  updateScoreTable();
+  resetScoreInput();
+  scoreTeamNumber.focus();
+  saveData();
+  updateResults();
+}
+
+disqualifyBtn.addEventListener('click', disqualifyTeam);
 
 // === 7. Score reset functionaliteit ===
 
@@ -585,6 +645,7 @@ resetScoresBtn.addEventListener('click', () => {
     const timestamp = getCurrentTimestamp();
     localStorage.setItem(`scoresBackup_${timestamp}`, JSON.stringify(scoresBackup));
     scores = {};
+    disqualifications = {};
     updateScoreTable();
     saveData();
     alert('Alle scores zijn gereset.');
@@ -655,13 +716,14 @@ function updateResults() {
       name: t.name,
       category: t.category,
       score: gscores[t.number] !== undefined ? gscores[t.number] : null,
-    })).filter(t => t.score !== null);
+    })).filter(t => t.score !== null && !isDisqualified(gIndex, t.number));
 
     // Bewaar ruwe scores (weergave in tabel)
     ruweScoresPerSpel[gIndex] = {};
     teams.forEach(team => {
-      ruweScoresPerSpel[gIndex][team.number] =
-        gscores[team.number] !== undefined ? gscores[team.number] : '';
+      ruweScoresPerSpel[gIndex][team.number] = isDisqualified(gIndex, team.number)
+        ? 'DK'
+        : (gscores[team.number] !== undefined ? gscores[team.number] : '');
     });
 
     // Sorteren per spel
@@ -790,7 +852,7 @@ function updateResults() {
     // Spel-kolommen met groepskleur
     for (let i = 0; i < games.length; i++) {
       const grp = i % 2 === 0 ? 'gp0' : 'gp1';
-      html += `<td class="${grp}">${games[i] && games[i].type === 'Tijd' && t.ruweScores[i] !== ''
+      html += `<td class="${grp}">${games[i] && games[i].type === 'Tijd' && t.ruweScores[i] !== '' && t.ruweScores[i] !== 'DK'
           ? formatSecondsToMinutes(t.ruweScores[i])
           : t.ruweScores[i] ?? ''
         }</td>`;
@@ -813,7 +875,7 @@ function updateResults() {
  * Download alle data als JSON-bestand.
  */
 function downloadData() {
-  const data = { teams, games, scores };
+  const data = { teams, games, scores, disqualifications };
   const json = JSON.stringify(data, null, 2);
   const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -877,6 +939,7 @@ function uploadData(event) {
         if (data.teams) teams = data.teams;
         if (data.games) games = data.games;
         if (data.scores) scores = data.scores;
+        disqualifications = data.disqualifications || {};
         if (!data.teams || !data.games || !data.scores) {
           throw new Error('JSON moet de velden "teams", "games" en/of "scores" bevatten.');
         }
@@ -928,6 +991,7 @@ function uploadData(event) {
             throw new Error('CSV bevat geen geldige spellen. Gebruik type "Punten" of "Tijd".');
           }
           scores = {};
+          disqualifications = {};
           importMessage = `${games.length} spellen geimporteerd`;
         } else if (!isNaN(Number(rows[0][0])) && rows[0].length >= 3) {
           // CSV zonder header
@@ -955,6 +1019,7 @@ function uploadData(event) {
 
         teams = teams.filter(t => Number.isFinite(t.number) && t.name);
         scores = {};
+        disqualifications = {};
         if (!importMessage) importMessage = `${teams.length} teams geimporteerd`;
       }
 
@@ -1076,6 +1141,7 @@ function generateRandomResults() {
   });
 
   scores = data.scores;
+  disqualifications = {};
   saveData();
   updateScoreTable();
   updateResults();
@@ -1155,6 +1221,7 @@ document.getElementById('deleteAllTeamsBtn').addEventListener('click', function 
   if (confirm('Weet je zeker dat je alle teams wilt verwijderen? Dit zal ook alle scores verwijderen. Dit kan niet ongedaan gemaakt worden.')) {
     teams = [];
     scores = {};
+    disqualifications = {};
     renderTeams();
     renderGames();
     updateScoreTable();
@@ -1173,6 +1240,7 @@ document.getElementById('deleteAllGamesBtn').addEventListener('click', function 
   if (confirm('Weet je zeker dat je alle spellen wilt verwijderen? Dit zal ook alle scores verwijderen. Dit kan niet ongedaan gemaakt worden.')) {
     games = [];
     scores = {};
+    disqualifications = {};
     renderGames();
     updateScoreTable();
     updateResults();
