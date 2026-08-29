@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+DQogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjNjY3ZWVhIi8+DQogIDx0ZXh0IHg9IjMyIiB5PSI0OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSI0OCIgZm9udC1mYW1pbHk9IlNlZ2dlb1VJIFN5bWJvbCwgQXJpYWwgVW5pY29kZSBNUywgc2Fucy1zZXJpZiI+4o+xPC90ZXh0Pg0KPC9zdmc+DQo=">
+    <title>Tournament Timer</title>
+    <link rel="stylesheet" href="static/styles.css">
+</head>
+<body>
+    <button class="fullscreen-btn" onclick="toggleFullscreen()" data-i18n="button.fullscreen">📺 Fullscreen</button>
+
+    <div class="container">
+        <div class="header">
+            <h1>⏱ Tournament Timer</h1>
+            <p data-i18n="header.subtitle">Automatic round tracking with dynamic scheduling</p>
+        </div>
+
+        <div class="timer-display" id="timerDisplay">00:00:00</div>
+
+        <div class="current-round">
+            <div class="round-card active" id="currentCard">
+                <h3>Current Round</h3>
+                <div class="value" id="currentRound">—</div>
+            </div>
+            <div class="round-card" id="timeCard">
+                <h3>Time Until Next</h3>
+                <div class="value" id="timeUntilNext">00:00</div>
+                <div class="stage-label" id="stageLabel"></div>
+            </div>
+            <div class="round-card teams-card" id="teamsCard">
+                <h3>Teams Playing</h3>
+                <div class="value" id="teamsPlaying">—</div>
+            </div>
+        </div>
+
+        <div class="next-round" id="nextRound" style="display:none;">
+            <span data-i18n="nextRound.prefix">📌 Next:</span> <span id="nextRoundInfo"></span>
+        </div>
+
+        <div class="mode-switch">
+            <span class="label" data-i18n="modeSwitch.label">Clock mode</span>
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="modeTestBtn" onclick="setMode('test')" data-i18n="mode.test">Test</button>
+                <button class="mode-btn" id="modeRealtimeBtn" onclick="setMode('realtime')" data-i18n="mode.realtime">Realtime</button>
+            </div>
+        </div>
+
+        <div class="mode-switch language-switch">
+            <span class="label" data-i18n="language.label">Language</span>
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="langEnBtn" onclick="setLanguage('en')">EN</button>
+                <button class="mode-btn" id="langNlBtn" onclick="setLanguage('nl')">NL</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-primary" id="toggleButton" onclick="toggleStartPause()">▶ Start</button>
+            <button class="btn-secondary" id="speedButton" onclick="cycleSpeed()">×1</button>
+            <button class="btn-secondary" id="resetButton" onclick="resetTournament()" data-i18n="button.reset">🔄 Reset</button>
+            <button class="btn-success" id="nextRoundButton" onclick="nextRound()" data-i18n="button.nextRound">⏭ Next Round</button>
+            <button class="btn-secondary" id="settingsToggleButton" onclick="toggleSettings()" data-i18n="button.settings">⚙ Settings</button>
+        </div>
+
+        <div class="realtime-resume-options" id="realtimeResumeOptions">
+            <div class="hint" data-i18n="realtimeResume.hint">Realtime resume options</div>
+            <button class="btn-secondary" id="resumeOption1" onclick="scheduleRealtimeResumeOption(0)">Resume --:--</button>
+            <button class="btn-secondary" id="resumeOption2" onclick="scheduleRealtimeResumeOption(1)">Resume --:--</button>
+            <button class="btn-secondary" id="resumeOption3" onclick="scheduleRealtimeResumeOption(2)">Resume --:--</button>
+            <button class="btn-secondary" id="resumeOptionOriginal" onclick="scheduleRealtimeResumeOriginal()" data-i18n="resumeOption.originalNone">Resume original --:--</button>
+        </div>
+
+        <div class="status" id="status" data-i18n="status.ready">Ready to start</div>
+        <div class="audio-lock-banner" id="audioLockBanner" data-i18n="audioLock.banner">🔇 Click anywhere once to enable sound after refresh</div>
+
+        <div class="settings" id="settingsPanel" style="display: none;">
+            <h3 style="margin-bottom: 15px;" data-i18n="settings.title">⚙ Settings</h3>
+            <div class="settings-group">
+                <label data-i18n="settings.startsAt">Tournament starts at:</label>
+                <div class="time-picker">
+                    <select id="startHour" aria-label="Hour">
+                        <option value="0">00</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option>
+                    </select>
+                    <span>:</span>
+                    <select id="startMinute" aria-label="Minute">
+                        <option value="0">00</option><option value="5">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option>
+                    </select>
+                </div>
+                <input type="hidden" id="tournamentStartTime" value="10:30">
+            </div>
+            <div class="settings-group">
+                <label data-i18n="settings.gameDuration">Game duration:</label>
+                <input type="number" id="gameDuration" value="3" min="1" max="60" style="width: 80px;">
+                <span data-i18n="settings.gameDuration.unit">minutes</span>
+            </div>
+            <div class="settings-group">
+                <label data-i18n="settings.numberOfGames">Number of games:</label>
+                <input type="number" id="numberOfGames" value="12" min="1" max="20" style="width: 80px;">
+                <span data-i18n="settings.numberOfGames.unit">simultaneous games per round</span>
+            </div>
+            <div class="settings-group">
+                <label data-i18n="settings.teamsPerGame">Teams per game:</label>
+                <input type="number" id="teamsPerGame" value="2" min="1" max="6" style="width: 80px;">
+                <span data-i18n="settings.teamsPerGame.unit">teams</span>
+            </div>
+            <div class="settings-group">
+                <label data-i18n="settings.numberOfGroups">Number of groups:</label>
+                <select id="numberOfGroups" style="width: 90px;">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4" selected>4</option>
+                </select>
+                <span data-i18n="settings.numberOfGroups.unit">groups (max 4)</span>
+            </div>
+            <div class="settings-group">
+                <label data-i18n="settings.roundsPerCycle">Rounds per cycle:</label>
+                <input type="number" id="roundsPerCycle" value="4" min="1" max="10" style="width: 80px;">
+                <span data-i18n="settings.roundsPerCycle.unit">rounds</span>
+            </div>
+            <div class="settings-group">
+                <label data-i18n="settings.cyclesPerGroup">Cycles per group:</label>
+                <input type="number" id="cyclesPerGroup" value="3" min="1" max="10" style="width: 80px;">
+                <span data-i18n="settings.cyclesPerGroup.unit">times each group plays</span>
+            </div>
+            <div class="settings-group">
+                <label data-i18n="settings.smallPause">Transition time:</label>
+                <input type="number" id="smallPause" value="2" min="0" max="10" style="width: 80px;">
+                <span data-i18n="settings.smallPause.unit">minutes (between rounds)</span>
+            </div>
+            <div class="settings-group">
+                <label data-i18n="settings.bigPause">Group switch pause:</label>
+                <input type="number" id="bigPause" value="4" min="0" max="10" style="width: 80px;">
+                <span data-i18n="settings.bigPause.unit">minutes (after one full cycle)</span>
+            </div>
+            <div class="settings-group">
+                <label data-i18n="settings.alertBefore">Alert before round:</label>
+                <input type="number" id="alertBefore" value="60" min="0" max="300" style="width: 80px;">
+                <span data-i18n="settings.alertBefore.unit">seconds</span>
+            </div>
+            <div class="settings-group">
+                <label data-i18n="settings.volume">Sound volume:</label>
+                <input type="range" id="volumeControl" min="0" max="100" value="70" style="width: 150px;">
+                <span id="volumeLabel">70%</span>
+                <button class="btn-secondary" onclick="testSound()" data-i18n="settings.testSound">🔊 Test</button>
+            </div>
+            <div class="settings-group">
+                <label data-i18n="settings.restartFrom">Restart from round:</label>
+                <select id="restartRoundSelect" onchange="handleRestartRoundSelectionChange()"></select>
+                <span data-i18n="settings.restartFrom.unit">choose the round to restart from</span>
+            </div>
+            <div class="realtime-resume-options" id="realtimeRestartOptions">
+                <div class="hint" data-i18n="realtimeRestart.hint">Realtime restart options</div>
+                <button class="btn-secondary" id="restartOption1" onclick="scheduleRealtimeRestartOption(0)">Restart --:--</button>
+                <button class="btn-secondary" id="restartOption2" onclick="scheduleRealtimeRestartOption(1)">Restart --:--</button>
+                <button class="btn-secondary" id="restartOption3" onclick="scheduleRealtimeRestartOption(2)">Restart --:--</button>
+                <button class="btn-secondary" id="restartOptionOriginal" onclick="scheduleRealtimeRestartOriginal()" data-i18n="resumeOption.originalNone">Restart original --:--</button>
+            </div>
+            <div class="settings-group">
+                <button class="btn-primary" onclick="regenerateSchedule()" data-i18n="settings.regenerate">↻ Regenerate Schedule</button>
+            </div>
+        </div>
+
+        <div class="schedule">
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th data-i18n="table.round">Round</th>
+                        <th data-i18n="table.startTime">Start Time</th>
+                        <th data-i18n="table.duration">Duration</th>
+                        <th data-i18n="table.teams">Teams</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleBody"></tbody>
+                <tfoot id="scheduleFooter"></tfoot>
+            </table>
+        </div>
+
+        <div class="version-footer" id="versionFooter"></div>
+    </div>
+
+    <script src="static/version.js"></script>
+    <script src="static/i18n.js"></script>
+    <script src="static/timer.js"></script>
+</body>
+</html>
