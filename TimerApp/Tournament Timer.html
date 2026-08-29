@@ -382,6 +382,19 @@
             cursor: not-allowed;
         }
 
+        .language-switch {
+            margin: 4px 0 0;
+        }
+
+        .version-footer {
+            text-align: center;
+            color: #999;
+            font-size: 0.8em;
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+
         button {
             padding: 12px 24px;
             font-size: 1em;
@@ -574,12 +587,12 @@
     </style>
 </head>
 <body>
-    <button class="fullscreen-btn" onclick="toggleFullscreen()">📺 Fullscreen</button>
+    <button class="fullscreen-btn" onclick="toggleFullscreen()" data-i18n="button.fullscreen">📺 Fullscreen</button>
 
     <div class="container">
         <div class="header">
             <h1>⏱ Tournament Timer</h1>
-            <p>Automatic round tracking with dynamic scheduling</p>
+            <p data-i18n="header.subtitle">Automatic round tracking with dynamic scheduling</p>
         </div>
 
         <div class="timer-display" id="timerDisplay">00:00:00</div>
@@ -601,40 +614,48 @@
         </div>
 
         <div class="next-round" id="nextRound" style="display:none;">
-            📌 Next: <span id="nextRoundInfo"></span>
+            <span data-i18n="nextRound.prefix">📌 Next:</span> <span id="nextRoundInfo"></span>
         </div>
 
         <div class="mode-switch">
-            <span class="label">Clock mode</span>
+            <span class="label" data-i18n="modeSwitch.label">Clock mode</span>
             <div class="mode-toggle">
-                <button class="mode-btn active" id="modeTestBtn" onclick="setMode('test')">Test</button>
-                <button class="mode-btn" id="modeRealtimeBtn" onclick="setMode('realtime')">Realtime</button>
+                <button class="mode-btn active" id="modeTestBtn" onclick="setMode('test')" data-i18n="mode.test">Test</button>
+                <button class="mode-btn" id="modeRealtimeBtn" onclick="setMode('realtime')" data-i18n="mode.realtime">Realtime</button>
+            </div>
+        </div>
+
+        <div class="mode-switch language-switch">
+            <span class="label" data-i18n="language.label">Language</span>
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="langEnBtn" onclick="setLanguage('en')">EN</button>
+                <button class="mode-btn" id="langNlBtn" onclick="setLanguage('nl')">NL</button>
             </div>
         </div>
 
         <div class="controls">
             <button class="btn-primary" id="toggleButton" onclick="toggleStartPause()">▶ Start</button>
             <button class="btn-secondary" id="speedButton" onclick="cycleSpeed()">×1</button>
-            <button class="btn-secondary" id="resetButton" onclick="resetTournament()">🔄 Reset</button>
-            <button class="btn-success" id="nextRoundButton" onclick="nextRound()">⏭ Next Round</button>
-            <button class="btn-secondary" id="settingsToggleButton" onclick="toggleSettings()">⚙ Settings</button>
+            <button class="btn-secondary" id="resetButton" onclick="resetTournament()" data-i18n="button.reset">🔄 Reset</button>
+            <button class="btn-success" id="nextRoundButton" onclick="nextRound()" data-i18n="button.nextRound">⏭ Next Round</button>
+            <button class="btn-secondary" id="settingsToggleButton" onclick="toggleSettings()" data-i18n="button.settings">⚙ Settings</button>
         </div>
 
         <div class="realtime-resume-options" id="realtimeResumeOptions">
-            <div class="hint">Realtime resume options</div>
+            <div class="hint" data-i18n="realtimeResume.hint">Realtime resume options</div>
             <button class="btn-secondary" id="resumeOption1" onclick="scheduleRealtimeResumeOption(0)">Resume --:--</button>
             <button class="btn-secondary" id="resumeOption2" onclick="scheduleRealtimeResumeOption(1)">Resume --:--</button>
             <button class="btn-secondary" id="resumeOption3" onclick="scheduleRealtimeResumeOption(2)">Resume --:--</button>
-            <button class="btn-secondary" id="resumeOptionOriginal" onclick="scheduleRealtimeResumeOriginal()">Resume original --:--</button>
+            <button class="btn-secondary" id="resumeOptionOriginal" onclick="scheduleRealtimeResumeOriginal()" data-i18n="resumeOption.originalNone">Resume original --:--</button>
         </div>
 
-        <div class="status" id="status">Ready to start</div>
-        <div class="audio-lock-banner" id="audioLockBanner">🔇 Click anywhere once to enable sound after refresh</div>
+        <div class="status" id="status" data-i18n="status.ready">Ready to start</div>
+        <div class="audio-lock-banner" id="audioLockBanner" data-i18n="audioLock.banner">🔇 Click anywhere once to enable sound after refresh</div>
 
         <div class="settings" id="settingsPanel" style="display: none;">
-            <h3 style="margin-bottom: 15px;">⚙ Settings</h3>
+            <h3 style="margin-bottom: 15px;" data-i18n="settings.title">⚙ Settings</h3>
             <div class="settings-group">
-                <label>Tournament starts at:</label>
+                <label data-i18n="settings.startsAt">Tournament starts at:</label>
                 <div class="time-picker">
                     <select id="startHour" aria-label="Hour">
                         <option value="0">00</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option>
@@ -647,75 +668,75 @@
                 <input type="hidden" id="tournamentStartTime" value="10:30">
             </div>
             <div class="settings-group">
-                <label>Game duration:</label>
+                <label data-i18n="settings.gameDuration">Game duration:</label>
                 <input type="number" id="gameDuration" value="3" min="1" max="60" style="width: 80px;">
-                <span>minutes</span>
+                <span data-i18n="settings.gameDuration.unit">minutes</span>
             </div>
             <div class="settings-group">
-                <label>Number of games:</label>
+                <label data-i18n="settings.numberOfGames">Number of games:</label>
                 <input type="number" id="numberOfGames" value="12" min="1" max="20" style="width: 80px;">
-                <span>simultaneous games per round</span>
+                <span data-i18n="settings.numberOfGames.unit">simultaneous games per round</span>
             </div>
             <div class="settings-group">
-                <label>Teams per game:</label>
+                <label data-i18n="settings.teamsPerGame">Teams per game:</label>
                 <input type="number" id="teamsPerGame" value="2" min="1" max="6" style="width: 80px;">
-                <span>teams</span>
+                <span data-i18n="settings.teamsPerGame.unit">teams</span>
             </div>
             <div class="settings-group">
-                <label>Number of groups:</label>
+                <label data-i18n="settings.numberOfGroups">Number of groups:</label>
                 <select id="numberOfGroups" style="width: 90px;">
                     <option value="1">1</option>
                     <option value="2">2</option>
                     <option value="3">3</option>
                     <option value="4" selected>4</option>
                 </select>
-                <span>groups (max 4)</span>
+                <span data-i18n="settings.numberOfGroups.unit">groups (max 4)</span>
             </div>
             <div class="settings-group">
-                <label>Rounds per cycle:</label>
+                <label data-i18n="settings.roundsPerCycle">Rounds per cycle:</label>
                 <input type="number" id="roundsPerCycle" value="4" min="1" max="10" style="width: 80px;">
-                <span>rounds</span>
+                <span data-i18n="settings.roundsPerCycle.unit">rounds</span>
             </div>
             <div class="settings-group">
-                <label>Cycles per group:</label>
+                <label data-i18n="settings.cyclesPerGroup">Cycles per group:</label>
                 <input type="number" id="cyclesPerGroup" value="3" min="1" max="10" style="width: 80px;">
-                <span>times each group plays</span>
+                <span data-i18n="settings.cyclesPerGroup.unit">times each group plays</span>
             </div>
             <div class="settings-group">
-                <label>Transition time:</label>
+                <label data-i18n="settings.smallPause">Transition time:</label>
                 <input type="number" id="smallPause" value="2" min="0" max="10" style="width: 80px;">
-                <span>minutes (between rounds)</span>
+                <span data-i18n="settings.smallPause.unit">minutes (between rounds)</span>
             </div>
             <div class="settings-group">
-                <label>Group switch pause:</label>
+                <label data-i18n="settings.bigPause">Group switch pause:</label>
                 <input type="number" id="bigPause" value="4" min="0" max="10" style="width: 80px;">
-                <span>minutes (after one full cycle)</span>
+                <span data-i18n="settings.bigPause.unit">minutes (after one full cycle)</span>
             </div>
             <div class="settings-group">
-                <label>Alert before round:</label>
+                <label data-i18n="settings.alertBefore">Alert before round:</label>
                 <input type="number" id="alertBefore" value="60" min="0" max="300" style="width: 80px;">
-                <span>seconds</span>
+                <span data-i18n="settings.alertBefore.unit">seconds</span>
             </div>
             <div class="settings-group">
-                <label>Sound volume:</label>
+                <label data-i18n="settings.volume">Sound volume:</label>
                 <input type="range" id="volumeControl" min="0" max="100" value="70" style="width: 150px;">
                 <span id="volumeLabel">70%</span>
-                <button class="btn-secondary" onclick="testSound()">🔊 Test</button>
+                <button class="btn-secondary" onclick="testSound()" data-i18n="settings.testSound">🔊 Test</button>
             </div>
             <div class="settings-group">
-                <label>Restart from round:</label>
+                <label data-i18n="settings.restartFrom">Restart from round:</label>
                 <select id="restartRoundSelect" onchange="handleRestartRoundSelectionChange()"></select>
-                <span>choose the round to restart from</span>
+                <span data-i18n="settings.restartFrom.unit">choose the round to restart from</span>
             </div>
             <div class="realtime-resume-options" id="realtimeRestartOptions">
-                <div class="hint">Realtime restart options</div>
+                <div class="hint" data-i18n="realtimeRestart.hint">Realtime restart options</div>
                 <button class="btn-secondary" id="restartOption1" onclick="scheduleRealtimeRestartOption(0)">Restart --:--</button>
                 <button class="btn-secondary" id="restartOption2" onclick="scheduleRealtimeRestartOption(1)">Restart --:--</button>
                 <button class="btn-secondary" id="restartOption3" onclick="scheduleRealtimeRestartOption(2)">Restart --:--</button>
-                <button class="btn-secondary" id="restartOptionOriginal" onclick="scheduleRealtimeRestartOriginal()">Restart original --:--</button>
+                <button class="btn-secondary" id="restartOptionOriginal" onclick="scheduleRealtimeRestartOriginal()" data-i18n="resumeOption.originalNone">Restart original --:--</button>
             </div>
             <div class="settings-group">
-                <button class="btn-primary" onclick="regenerateSchedule()">↻ Regenerate Schedule</button>
+                <button class="btn-primary" onclick="regenerateSchedule()" data-i18n="settings.regenerate">↻ Regenerate Schedule</button>
             </div>
         </div>
 
@@ -723,16 +744,18 @@
             <table class="schedule-table">
                 <thead>
                     <tr>
-                        <th>Round</th>
-                        <th>Start Time</th>
-                        <th>Duration</th>
-                        <th>Teams</th>
+                        <th data-i18n="table.round">Round</th>
+                        <th data-i18n="table.startTime">Start Time</th>
+                        <th data-i18n="table.duration">Duration</th>
+                        <th data-i18n="table.teams">Teams</th>
                     </tr>
                 </thead>
                 <tbody id="scheduleBody"></tbody>
                 <tfoot id="scheduleFooter"></tfoot>
             </table>
         </div>
+
+        <div class="version-footer" id="versionFooter"></div>
     </div>
 
     <script>
@@ -745,6 +768,291 @@
         ];
 
         const STORAGE_KEY = 'tournamentTimerV3State';
+        const LANGUAGE_STORAGE_KEY = 'tournamentTimerLanguage';
+        // Bumped by the pre-commit hook (see .git/hooks/pre-commit) on every commit that touches this file.
+        const APP_VERSION = '1.0.2';
+        const BUILD_DATE = '2026-08-29';
+        const I18N = {
+            en: {
+                'header.subtitle': 'Automatic round tracking with dynamic scheduling',
+                'nextRound.prefix': '📌 Next:',
+                'modeSwitch.label': 'Clock mode',
+                'mode.test': 'Test',
+                'mode.realtime': 'Realtime',
+                'language.label': 'Language',
+                'status.ready': 'Ready to start',
+                'audioLock.banner': '🔇 Click anywhere once to enable sound after refresh',
+                'settings.title': '⚙ Settings',
+                'settings.startsAt': 'Tournament starts at:',
+                'settings.gameDuration': 'Game duration:',
+                'settings.gameDuration.unit': 'minutes',
+                'settings.numberOfGames': 'Number of games:',
+                'settings.numberOfGames.unit': 'simultaneous games per round',
+                'settings.teamsPerGame': 'Teams per game:',
+                'settings.teamsPerGame.unit': 'teams',
+                'settings.numberOfGroups': 'Number of groups:',
+                'settings.numberOfGroups.unit': 'groups (max 4)',
+                'settings.roundsPerCycle': 'Rounds per cycle:',
+                'settings.roundsPerCycle.unit': 'rounds',
+                'settings.cyclesPerGroup': 'Cycles per group:',
+                'settings.cyclesPerGroup.unit': 'times each group plays',
+                'settings.smallPause': 'Transition time:',
+                'settings.smallPause.unit': 'minutes (between rounds)',
+                'settings.bigPause': 'Group switch pause:',
+                'settings.bigPause.unit': 'minutes (after one full cycle)',
+                'settings.alertBefore': 'Alert before round:',
+                'settings.alertBefore.unit': 'seconds',
+                'settings.volume': 'Sound volume:',
+                'settings.testSound': '🔊 Test',
+                'settings.restartFrom': 'Restart from round:',
+                'settings.restartFrom.unit': 'choose the round to restart from',
+                'settings.regenerate': '↻ Regenerate Schedule',
+                'realtimeResume.hint': 'Realtime resume options',
+                'realtimeRestart.hint': 'Realtime restart options',
+                'table.round': 'Round',
+                'table.startTime': 'Start Time',
+                'table.duration': 'Duration',
+                'table.teams': 'Teams',
+                'button.start': '▶ Start',
+                'button.reset': '🔄 Reset',
+                'button.nextRound': '⏭ Next Round',
+                'button.resume': '▶ Resume',
+                'button.scheduleResume': '▶ Schedule Resume',
+                'button.pause': '⏸ Pause',
+                'button.waiting': '⏳ Waiting',
+                'button.settings': '⚙ Settings',
+                'button.hideSettings': '⚙ Hide settings',
+                'button.fullscreen': '📺 Fullscreen',
+                'resumeOption.label': 'Resume',
+                'resumeOption.label5m': 'Resume (5m slot)',
+                'resumeOption.label10m': 'Resume (+10m)',
+                'resumeOption.originalNone': 'Resume original --:--',
+                'resumeOption.original': 'Resume original {time} (round {round})',
+                'resumeOption.originalPassed': 'Resume original {time} (passed, round {round})',
+                'restartOption.label': 'Restart',
+                'restartOption.label5m': 'Restart (5m slot)',
+                'restartOption.label10m': 'Restart (+10m)',
+                'restartOption.original': 'Restart original {time}',
+                'restartOption.originalPassed': 'Restart original {time} (passed)',
+                'stage.ready': '⏰ READY',
+                'stage.gameTime': '🎮 GAME TIME',
+                'stage.groupSwitch': '⏸ GROUP SWITCH',
+                'stage.transition': '⏸ TRANSITION',
+                'stage.startLock': '⏳ START LOCK',
+                'stage.resumeLock': '⏳ RESUME LOCK',
+                'stage.restartLock': '⏳ RESTART LOCK',
+                'stage.startingSoon': '⏳ STARTING SOON',
+                'stage.resumingSoon': '⏳ RESUMING SOON',
+                'stage.restartingSoon': '⏳ RESTARTING SOON',
+                'heading.timeUntilNext': 'Time Until Next',
+                'heading.timeUntilStart': 'Time Until Start',
+                'heading.timeUntilResume': 'Time Until Resume',
+                'heading.timeUntilRestart': 'Time Until Restart',
+                'heading.groupSwitchNextRound': 'Group switch, next round',
+                'heading.groupSwitchNextTeams': 'Group switch, next teams',
+                'heading.nextRound': 'Next Round',
+                'heading.nextTeams': 'Next Teams',
+                'heading.currentRound': 'Current Round',
+                'heading.teamsPlaying': 'Teams Playing',
+                'nextRoundInfo.template': '{round} at {time} ({teams})',
+                'pause.transition.round': 'Pause',
+                'pause.transition.label': 'Transition',
+                'pause.groupSwitch.round': 'Group switch',
+                'pause.groupSwitch.label': 'Group switch',
+                'pause.cycleBreak.round': 'Cycle break',
+                'pause.cycleBreak.label': 'Cycle break',
+                'pause.finish.round': 'Finish',
+                'schedule.finishRow': 'Tournament finish',
+                'schedule.durationPause': '{min}m pause',
+                'status.resumeScheduled': '⏳ Resume scheduled for {time}',
+                'status.waitingFor': '⏳ Waiting for {time}...',
+                'status.restartModeChoose': '⏳ Restart mode for round {round}. Choose restart time.',
+                'status.restartRoundSet': '⏳ Restart round set to {round} at {time}',
+                'status.restartScheduled': '⏳ Restart from round {round} scheduled for {time}',
+                'status.scheduleRegenerated': '✓ Schedule regenerated',
+                'status.testModeReady': '🧪 Test mode ready',
+                'status.speedChanged': '⚡ Speed {speed}x',
+                'status.pauseUnavailable': '⏸ Pause is only available during scheduled breaks',
+                'status.noPlayableRound': '⚠ No playable round available to resume',
+                'status.resumeOriginalPassed': '⚠ Resume original time has already passed today',
+                'status.restartOriginalPassed': '⚠ Restart original time has already passed today',
+                'status.restarting': '▶ Restarting from round {round}...',
+                'status.paused': '⏸ Tournament paused',
+                'status.pausedResumeHint': '⏸ Tournament paused. Press Resume to schedule the next full-minute start.',
+                'status.roundStarted': '🔴 ROUND STARTED',
+                'status.groupSwitchEvent': '⏸ GROUP SWITCH',
+                'status.pauseEvent': '⏸ PAUSE',
+                'status.finishReached': '🏁 Finish step reached',
+                'status.alertStarting': '⏰ {round} starting in {seconds}s',
+                'status.realtimeRunning': '▶ Realtime tournament running...',
+                'status.testRunning': '▶ Tournament running...',
+                'status.finished': '🏁 Finished',
+                'status.resumed': '▶ Resumed',
+                'status.runningRestored': '▶ Running (restored)',
+                'status.pausedRestored': '⏸ Paused (restored)',
+                'status.reset': '🔄 Reset - Ready to start'
+            },
+            nl: {
+                'header.subtitle': 'Automatische rondetracking met dynamische planning',
+                'nextRound.prefix': '📌 Volgende:',
+                'modeSwitch.label': 'Klokmodus',
+                'mode.test': 'Test',
+                'mode.realtime': 'Realtime',
+                'language.label': 'Taal',
+                'status.ready': 'Klaar om te starten',
+                'audioLock.banner': '🔇 Klik ergens om geluid in te schakelen na herladen',
+                'settings.title': '⚙ Instellingen',
+                'settings.startsAt': 'Toernooi start om:',
+                'settings.gameDuration': 'Speelduur:',
+                'settings.gameDuration.unit': 'minuten',
+                'settings.numberOfGames': 'Aantal spellen:',
+                'settings.numberOfGames.unit': 'gelijktijdige spellen per ronde',
+                'settings.teamsPerGame': 'Teams per spel:',
+                'settings.teamsPerGame.unit': 'teams',
+                'settings.numberOfGroups': 'Aantal groepen:',
+                'settings.numberOfGroups.unit': 'groepen (max 4)',
+                'settings.roundsPerCycle': 'Rondes per cyclus:',
+                'settings.roundsPerCycle.unit': 'rondes',
+                'settings.cyclesPerGroup': 'Cycli per groep:',
+                'settings.cyclesPerGroup.unit': 'keer dat elke groep speelt',
+                'settings.smallPause': 'Overgangstijd:',
+                'settings.smallPause.unit': 'minuten (tussen rondes)',
+                'settings.bigPause': 'Pauze bij groepswissel:',
+                'settings.bigPause.unit': 'minuten (na een volledige cyclus)',
+                'settings.alertBefore': 'Waarschuwing voor ronde:',
+                'settings.alertBefore.unit': 'seconden',
+                'settings.volume': 'Geluidsvolume:',
+                'settings.testSound': '🔊 Test',
+                'settings.restartFrom': 'Herstart vanaf ronde:',
+                'settings.restartFrom.unit': 'kies de ronde om vanaf te herstarten',
+                'settings.regenerate': '↻ Schema Opnieuw Genereren',
+                'realtimeResume.hint': 'Realtime hervatopties',
+                'realtimeRestart.hint': 'Realtime herstartopties',
+                'table.round': 'Ronde',
+                'table.startTime': 'Starttijd',
+                'table.duration': 'Duur',
+                'table.teams': 'Teams',
+                'button.start': '▶ Start',
+                'button.reset': '🔄 Reset',
+                'button.nextRound': '⏭ Volgende Ronde',
+                'button.resume': '▶ Hervatten',
+                'button.scheduleResume': '▶ Hervatting Plannen',
+                'button.pause': '⏸ Pauze',
+                'button.waiting': '⏳ Wachten',
+                'button.settings': '⚙ Instellingen',
+                'button.hideSettings': '⚙ Instellingen verbergen',
+                'button.fullscreen': '📺 Volledig scherm',
+                'resumeOption.label': 'Hervatten',
+                'resumeOption.label5m': 'Hervatten (5m slot)',
+                'resumeOption.label10m': 'Hervatten (+10m)',
+                'resumeOption.originalNone': 'Origineel hervatten --:--',
+                'resumeOption.original': 'Origineel hervatten {time} (ronde {round})',
+                'resumeOption.originalPassed': 'Origineel hervatten {time} (verstreken, ronde {round})',
+                'restartOption.label': 'Herstarten',
+                'restartOption.label5m': 'Herstarten (5m slot)',
+                'restartOption.label10m': 'Herstarten (+10m)',
+                'restartOption.original': 'Origineel herstarten {time}',
+                'restartOption.originalPassed': 'Origineel herstarten {time} (verstreken)',
+                'stage.ready': '⏰ KLAAR',
+                'stage.gameTime': '🎮 SPEELTIJD',
+                'stage.groupSwitch': '⏸ GROEPSWISSEL',
+                'stage.transition': '⏸ OVERGANG',
+                'stage.startLock': '⏳ STARTVERGRENDELING',
+                'stage.resumeLock': '⏳ HERVATVERGRENDELING',
+                'stage.restartLock': '⏳ HERSTARTVERGRENDELING',
+                'stage.startingSoon': '⏳ START BINNENKORT',
+                'stage.resumingSoon': '⏳ HERVATTEN BINNENKORT',
+                'stage.restartingSoon': '⏳ HERSTARTEN BINNENKORT',
+                'heading.timeUntilNext': 'Tijd Tot Volgende',
+                'heading.timeUntilStart': 'Tijd Tot Start',
+                'heading.timeUntilResume': 'Tijd Tot Hervatten',
+                'heading.timeUntilRestart': 'Tijd Tot Herstart',
+                'heading.groupSwitchNextRound': 'Groepswissel, volgende ronde',
+                'heading.groupSwitchNextTeams': 'Groepswissel, volgende teams',
+                'heading.nextRound': 'Volgende Ronde',
+                'heading.nextTeams': 'Volgende Teams',
+                'heading.currentRound': 'Huidige Ronde',
+                'heading.teamsPlaying': 'Spelende Teams',
+                'nextRoundInfo.template': '{round} om {time} ({teams})',
+                'pause.transition.round': 'Pauze',
+                'pause.transition.label': 'Overgang',
+                'pause.groupSwitch.round': 'Groepswissel',
+                'pause.groupSwitch.label': 'Groepswissel',
+                'pause.cycleBreak.round': 'Cycluspauze',
+                'pause.cycleBreak.label': 'Cycluspauze',
+                'pause.finish.round': 'Einde',
+                'schedule.finishRow': 'Einde toernooi',
+                'schedule.durationPause': '{min}m pauze',
+                'status.resumeScheduled': '⏳ Hervatten gepland om {time}',
+                'status.waitingFor': '⏳ Wachten tot {time}...',
+                'status.restartModeChoose': '⏳ Herstartmodus voor ronde {round}. Kies herstarttijd.',
+                'status.restartRoundSet': '⏳ Herstartronde ingesteld op {round} om {time}',
+                'status.restartScheduled': '⏳ Herstart vanaf ronde {round} gepland om {time}',
+                'status.scheduleRegenerated': '✓ Schema opnieuw gegenereerd',
+                'status.testModeReady': '🧪 Testmodus klaar',
+                'status.speedChanged': '⚡ Snelheid {speed}x',
+                'status.pauseUnavailable': '⏸ Pauzeren is alleen mogelijk tijdens geplande pauzes',
+                'status.noPlayableRound': '⚠ Geen speelbare ronde beschikbaar om te hervatten',
+                'status.resumeOriginalPassed': '⚠ Oorspronkelijke hervattijd is vandaag al verstreken',
+                'status.restartOriginalPassed': '⚠ Oorspronkelijke herstarttijd is vandaag al verstreken',
+                'status.restarting': '▶ Herstarten vanaf ronde {round}...',
+                'status.paused': '⏸ Toernooi gepauzeerd',
+                'status.pausedResumeHint': '⏸ Toernooi gepauzeerd. Druk op Hervatten om de volgende volle minuut te plannen.',
+                'status.roundStarted': '🔴 RONDE GESTART',
+                'status.groupSwitchEvent': '⏸ GROEPSWISSEL',
+                'status.pauseEvent': '⏸ PAUZE',
+                'status.finishReached': '🏁 Eindstap bereikt',
+                'status.alertStarting': '⏰ {round} start over {seconds}s',
+                'status.realtimeRunning': '▶ Realtime toernooi loopt...',
+                'status.testRunning': '▶ Toernooi loopt...',
+                'status.finished': '🏁 Afgerond',
+                'status.resumed': '▶ Hervat',
+                'status.runningRestored': '▶ Loopt (hersteld)',
+                'status.pausedRestored': '⏸ Gepauzeerd (hersteld)',
+                'status.reset': '🔄 Reset - Klaar om te starten'
+            }
+        };
+        let currentLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'nl' ? 'nl' : 'en';
+
+        function t(key, params) {
+            const dict = I18N[currentLanguage] || I18N.en;
+            let text = dict[key] ?? I18N.en[key] ?? key;
+            if (params) {
+                Object.keys(params).forEach(paramKey => {
+                    text = text.replace(new RegExp(`\\{${paramKey}\\}`, 'g'), params[paramKey]);
+                });
+            }
+            return text;
+        }
+
+        function applyStaticTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                element.textContent = t(element.getAttribute('data-i18n'));
+            });
+            const versionFooter = document.getElementById('versionFooter');
+            if (versionFooter) {
+                versionFooter.textContent = `v${APP_VERSION} · ${BUILD_DATE}`;
+            }
+        }
+
+        function setLanguage(lang) {
+            currentLanguage = lang === 'nl' ? 'nl' : 'en';
+            localStorage.setItem(LANGUAGE_STORAGE_KEY, currentLanguage);
+            const enBtn = document.getElementById('langEnBtn');
+            const nlBtn = document.getElementById('langNlBtn');
+            if (enBtn) enBtn.classList.toggle('active', currentLanguage === 'en');
+            if (nlBtn) nlBtn.classList.toggle('active', currentLanguage === 'nl');
+            applyStaticTranslations();
+            regenerateSchedule(true);
+            setToggleButtonLabel();
+            setSpeedButtonLabel();
+            updateCurrentRound();
+            updateTimer();
+            updateRealtimeResumeOptions();
+            updateRealtimeRestartOptions();
+            syncRestartRoundSelect();
+        }
+
         const SPEED_OPTIONS = [1, 2, 5, 10, 20];
         const DEFAULTS = {
             mode: 'test',
@@ -875,7 +1183,7 @@
             scheduledResumeTimestamp = targetTs;
             restartCountdownLastSecond = -1;
             resumeOnNextMinute = false;
-            updateStatus(`⏳ Resume scheduled for ${formatClockTime(targetTs)}`, false);
+            updateStatus(t('status.resumeScheduled', { time: formatClockTime(targetTs) }), false);
             setToggleButtonLabel();
             setControlsForMode();
             renderSchedule();
@@ -895,13 +1203,13 @@
             const resumeIndex = getResumeTargetRoundIndex();
             const targetRound = schedule[resumeIndex];
             if (!targetRound || targetRound.isPause) {
-                updateStatus('⚠ No playable round available to resume', true);
+                updateStatus(t('status.noPlayableRound'), true);
                 return;
             }
 
             const targetTs = getTodayTimestampForScheduleMinutes(targetRound.startMinutes);
             if (targetTs <= Date.now()) {
-                updateStatus('⚠ Resume original time has already passed today', true);
+                updateStatus(t('status.resumeOriginalPassed'), true);
                 updateRealtimeResumeOptions();
                 return;
             }
@@ -1062,14 +1370,14 @@
                     waitingForRealtimeStart = false;
                     realtimeStartTimestamp = null;
                     currentIndex = selectedIndex;
-                    updateStatus(`⏳ Restart mode for round ${selectedRound.round}. Choose restart time.`, false);
+                    updateStatus(t('status.restartModeChoose', { round: selectedRound.round }), false);
                 } else {
                     scheduleShiftStartIndex = null;
                     scheduleShiftTargetTimestamp = null;
                     waitingForRealtimeStart = true;
                     realtimeStartTimestamp = getConfiguredStartTimestamp();
                     currentIndex = -1;
-                    updateStatus(`⏳ Waiting for ${document.getElementById('tournamentStartTime').value}...`, false);
+                    updateStatus(t('status.waitingFor', { time: document.getElementById('tournamentStartTime').value }), false);
                 }
             }
 
@@ -1079,7 +1387,7 @@
             }
 
             if (!isRunning) {
-                updateStatus(`⏳ Restart round set to ${selectedRound.round} at ${selectedRound.time}`, true);
+                updateStatus(t('status.restartRoundSet', { round: selectedRound.round, time: selectedRound.time }), true);
             }
 
             renderSchedule();
@@ -1111,7 +1419,7 @@
 
             if (!shouldShow) return;
 
-            const labels = ['Restart', 'Restart (5m slot)', 'Restart (+10m)'];
+            const labels = [t('restartOption.label'), t('restartOption.label5m'), t('restartOption.label10m')];
             const candidates = getRealtimeResumeCandidates();
 
             optionButtons.forEach((button, idx) => {
@@ -1128,8 +1436,8 @@
                 const originalTs = getTodayTimestampForScheduleMinutes(selectedRound.startMinutes);
                 const isPassed = originalTs <= Date.now();
                 originalButton.textContent = isPassed
-                    ? `Restart original ${formatClockTime(originalTs)} (passed)`
-                    : `Restart original ${formatClockTime(originalTs)}`;
+                    ? t('restartOption.originalPassed', { time: formatClockTime(originalTs) })
+                    : t('restartOption.original', { time: formatClockTime(originalTs) });
                 originalButton.disabled = isPassed;
                 originalButton.style.opacity = isPassed ? '0.5' : '1';
             }
@@ -1141,7 +1449,7 @@
             if (!selectedRound) return;
             const targetTs = getTodayTimestampForScheduleMinutes(selectedRound.startMinutes);
             if (targetTs <= Date.now()) {
-                updateStatus('⚠ Restart original time has already passed today', true);
+                updateStatus(t('status.restartOriginalPassed'), true);
                 updateRealtimeRestartOptions();
                 return;
             }
@@ -1169,7 +1477,7 @@
             startCountdownLastSecond = -1;
             restartCountdownLastSecond = -1;
             const selectedRound = schedule[safeIndex];
-            updateStatus(`⏳ Restart from round ${selectedRound.round} scheduled for ${formatClockTime(targetTs)}`, false);
+            updateStatus(t('status.restartScheduled', { round: selectedRound.round, time: formatClockTime(targetTs) }), false);
             setToggleButtonLabel();
             setControlsForMode();
             renderSchedule();
@@ -1233,7 +1541,7 @@
             scheduledRestartTimestamp = null;
             scheduledRestartRoundIndex = null;
             playSound('gong');
-            updateStatus(`▶ Restarting from round ${selectedRound.round}...`, true);
+            updateStatus(t('status.restarting', { round: selectedRound.round }), true);
             setToggleButtonLabel();
             setSettingsVisible(false);
             setControlsForMode();
@@ -1247,17 +1555,17 @@
             if (!isRunning && currentIndex < 0 && !isFinished) {
                 realtimeStartTimestamp = getConfiguredStartTimestamp();
                 waitingForRealtimeStart = true;
-                updateStatus(`⏳ Waiting for ${document.getElementById('tournamentStartTime').value}...`, false);
+                updateStatus(t('status.waitingFor', { time: document.getElementById('tournamentStartTime').value }), false);
             } else if (!isRunning && currentIndex >= 0 && !isFinished) {
                 waitingForRealtimeStart = false;
                 if (scheduledRestartTimestamp !== null && scheduledRestartRoundIndex !== null) {
                     const selectedRound = schedule[scheduledRestartRoundIndex];
                     const roundLabel = selectedRound ? selectedRound.round : 'selected';
-                    updateStatus(`⏳ Restart from round ${roundLabel} scheduled for ${formatClockTime(scheduledRestartTimestamp)}`, false);
+                    updateStatus(t('status.restartScheduled', { round: roundLabel, time: formatClockTime(scheduledRestartTimestamp) }), false);
                 } else if (scheduledResumeTimestamp !== null) {
-                    updateStatus(`⏳ Resume scheduled for ${formatClockTime(scheduledResumeTimestamp)}`, false);
+                    updateStatus(t('status.resumeScheduled', { time: formatClockTime(scheduledResumeTimestamp) }), false);
                 } else {
-                    updateStatus('⏸ Tournament paused', false);
+                    updateStatus(t('status.paused'), false);
                 }
             }
         }
@@ -1287,7 +1595,7 @@
 
             if (!shouldShow) return;
 
-            const labels = ['Resume', 'Resume (5m slot)', 'Resume (+10m)'];
+            const labels = [t('resumeOption.label'), t('resumeOption.label5m'), t('resumeOption.label10m')];
             const candidates = getRealtimeResumeCandidates();
 
             optionButtons.forEach((button, idx) => {
@@ -1301,7 +1609,7 @@
                 const resumeIndex = getResumeTargetRoundIndex();
                 const targetRound = schedule[resumeIndex];
                 if (!targetRound || targetRound.isPause) {
-                    originalButton.textContent = 'Resume original --:--';
+                    originalButton.textContent = t('resumeOption.originalNone');
                     originalButton.disabled = true;
                     originalButton.style.opacity = '0.5';
                     return;
@@ -1310,8 +1618,8 @@
                 const originalTs = getTodayTimestampForScheduleMinutes(targetRound.startMinutes);
                 const isPassed = originalTs <= Date.now();
                 originalButton.textContent = isPassed
-                    ? `Resume original ${formatClockTime(originalTs)} (passed, round ${targetRound.round})`
-                    : `Resume original ${formatClockTime(originalTs)} (round ${targetRound.round})`;
+                    ? t('resumeOption.originalPassed', { time: formatClockTime(originalTs), round: targetRound.round })
+                    : t('resumeOption.original', { time: formatClockTime(originalTs), round: targetRound.round });
                 originalButton.disabled = isPassed;
                 originalButton.style.opacity = isPassed ? '0.5' : '1';
             }
@@ -1438,6 +1746,11 @@
 
         // Initialize
         function init() {
+            const enBtn = document.getElementById('langEnBtn');
+            const nlBtn = document.getElementById('langNlBtn');
+            if (enBtn) enBtn.classList.toggle('active', currentLanguage === 'en');
+            if (nlBtn) nlBtn.classList.toggle('active', currentLanguage === 'nl');
+            applyStaticTranslations();
             loadState();
             regenerateSchedule(true);
             setInterval(updateDisplay, 50); // More frequent updates for smooth countdown
@@ -1555,27 +1868,26 @@
                         }
 
                         let pauseDuration = smallPause;
-                        let pauseLabel = 'Transition';
-                        let pauseRoundLabel = 'Pause';
+                        let pauseKind = 'transition';
 
                         if (isLastRoundInCycle && !isLastGroup) {
                             pauseDuration = bigPause;
-                            pauseLabel = 'Group switch';
-                            pauseRoundLabel = 'Group switch';
+                            pauseKind = 'group-switch';
                         } else if (isLastRoundInCycle && isLastGroup && !isLastCycle) {
                             pauseDuration = bigPause;
-                            pauseLabel = 'Cycle break';
-                            pauseRoundLabel = 'Cycle break';
+                            pauseKind = 'cycle-break';
                         }
 
                         const pauseTimeStr = minutesToTime(currentMinutes);
+                        const pauseKindKey = pauseKind === 'group-switch' ? 'groupSwitch' : (pauseKind === 'cycle-break' ? 'cycleBreak' : 'transition');
 
                         schedule.push({
-                            round: pauseRoundLabel,
+                            round: t(`pause.${pauseKindKey}.round`),
                             time: pauseTimeStr,
                             startMinutes: currentMinutes,
                             durationMinutes: pauseDuration,
-                            teams: pauseLabel,
+                            teams: t(`pause.${pauseKindKey}.label`),
+                            pauseKind,
                             isPause: true
                         });
 
@@ -1586,7 +1898,7 @@
             }
 
             schedule.push({
-                round: 'Finish',
+                round: t('pause.finish.round'),
                 time: minutesToTime(currentMinutes),
                 startMinutes: currentMinutes,
                 durationMinutes: 0,
@@ -1596,7 +1908,7 @@
             });
 
             renderSchedule();
-            updateStatus('✓ Schedule regenerated', true);
+            updateStatus(t('status.scheduleRegenerated'), true);
             if (preserveState && storedRuntimeState) {
                 restoreRuntimeState();
             } else {
@@ -1759,9 +2071,9 @@
             mode = storedRuntimeState.mode || mode;
 
             if (isRunning) {
-                updateStatus('▶ Running (restored)');
+                updateStatus(t('status.runningRestored'));
             } else if (currentIndex >= 0) {
-                updateStatus('⏸ Paused (restored)');
+                updateStatus(t('status.pausedRestored'));
             }
 
             setToggleButtonLabel();
@@ -1804,7 +2116,7 @@
                 toggleButton.disabled = (mode === 'realtime' && waitingForRealtimeStart) || (isGameRunning);
                 toggleButton.style.opacity = toggleButton.disabled ? '0.5' : '1';
                 if (toggleButton.disabled && isGameRunning) {
-                    toggleButton.textContent = '⏸ Pause';
+                    toggleButton.textContent = t('button.pause');
                 }
             }
             updateSettingsToggle();
@@ -1830,11 +2142,11 @@
                     if (realtimeStartTimestamp === null || realtimeStartTimestamp <= Date.now()) {
                         realtimeStartTimestamp = getConfiguredStartTimestamp();
                     }
-                    updateStatus(`⏳ Waiting for ${document.getElementById('tournamentStartTime').value}...`, true);
+                    updateStatus(t('status.waitingFor', { time: document.getElementById('tournamentStartTime').value }), true);
                 } else if (preStartState && hasRestartSelection) {
                     waitingForRealtimeStart = false;
                     const selectedRound = schedule[scheduledRestartRoundIndex];
-                    updateStatus(`⏳ Restart mode for round ${selectedRound ? selectedRound.round : 'selected'}. Choose restart time.`, false);
+                    updateStatus(t('status.restartModeChoose', { round: selectedRound ? selectedRound.round : 'selected' }), false);
                 } else {
                     waitingForRealtimeStart = false;
                     realtimeStartTimestamp = null;
@@ -1843,7 +2155,7 @@
                 waitingForRealtimeStart = false;
                 realtimeStartTimestamp = null;
                 if (!skipReset) {
-                    updateStatus('🧪 Test mode ready', true);
+                    updateStatus(t('status.testModeReady'), true);
                 }
             }
 
@@ -1865,23 +2177,23 @@
             const canPauseBreak = isRunning && !!currentItem && currentItem.isPause;
 
             if (mode === 'realtime' && waitingForRealtimeStart) {
-                button.textContent = '⏳ Waiting';
+                button.textContent = t('button.waiting');
             } else if (mode === 'realtime' && scheduledRestartTimestamp !== null && !isRunning) {
-                button.textContent = '⏳ Waiting';
+                button.textContent = t('button.waiting');
             } else if (mode === 'realtime' && scheduledResumeTimestamp !== null && !isRunning) {
-                button.textContent = '⏳ Waiting';
+                button.textContent = t('button.waiting');
             } else if (isRunning && canPauseBreak) {
-                button.textContent = '⏸ Pause';
+                button.textContent = t('button.pause');
             } else if (isRunning) {
-                button.textContent = '⏸ Pause';
+                button.textContent = t('button.pause');
             } else if (isFinished) {
-                button.textContent = '▶ Start';
+                button.textContent = t('button.start');
             } else if (mode === 'realtime' && currentIndex >= 0) {
-                button.textContent = '▶ Schedule Resume';
+                button.textContent = t('button.scheduleResume');
             } else if (currentIndex >= 0) {
-                button.textContent = '▶ Resume';
+                button.textContent = t('button.resume');
             } else {
-                button.textContent = '▶ Start';
+                button.textContent = t('button.start');
             }
 
             updateSettingsToggle();
@@ -1909,7 +2221,7 @@
             speedMultiplier = newSpeed;
             setSpeedButtonLabel();
             saveState();
-            updateStatus(`⚡ Speed ${speedMultiplier}x`, true);
+            updateStatus(t('status.speedChanged', { speed: speedMultiplier }), true);
         }
 
         function getTournamentTimeNow() {
@@ -1928,7 +2240,7 @@
             if (!panel) return;
             panel.style.display = visible ? 'block' : 'none';
             if (button) {
-                button.textContent = visible ? '⚙ Hide settings' : '⚙ Settings';
+                button.textContent = visible ? t('button.hideSettings') : t('button.settings');
             }
             updateSettingsToggle();
             if (!visible) {
@@ -1937,12 +2249,13 @@
                     statusMessageTimeout = null;
                 }
                 const statusEl = document.getElementById('status');
+                const scheduleRegeneratedMsg = t('status.scheduleRegenerated');
                 if (statusEl) {
-                    statusEl.textContent = currentStatusMessage === '✓ Schedule regenerated' ? previousStatusMessage || '' : currentStatusMessage;
-                    currentStatusMessage = currentStatusMessage === '✓ Schedule regenerated' ? previousStatusMessage || '' : currentStatusMessage;
+                    statusEl.textContent = currentStatusMessage === scheduleRegeneratedMsg ? previousStatusMessage || '' : currentStatusMessage;
+                    currentStatusMessage = currentStatusMessage === scheduleRegeneratedMsg ? previousStatusMessage || '' : currentStatusMessage;
                 }
                 if (mode === 'realtime' && waitingForRealtimeStart && !isRunning) {
-                    updateStatus(`⏳ Waiting for ${document.getElementById('tournamentStartTime').value}...`, false);
+                    updateStatus(t('status.waitingFor', { time: document.getElementById('tournamentStartTime').value }), false);
                 }
             }
         }
@@ -1998,7 +2311,7 @@
 
             if (isRunning) {
                 if (!currentIsPauseBreak) {
-                    updateStatus('⏸ Pause is only available during scheduled breaks', true);
+                    updateStatus(t('status.pauseUnavailable'), true);
                     return;
                 }
                 pauseTournament();
@@ -2023,7 +2336,7 @@
                         startScheduledRealtimeRestart();
                     } else {
                         const selectedRound = scheduledRestartRoundIndex !== null ? schedule[scheduledRestartRoundIndex] : null;
-                        updateStatus(`⏳ Restart from round ${selectedRound ? selectedRound.round : 'selected'} scheduled for ${formatClockTime(scheduledRestartTimestamp)}`, true);
+                        updateStatus(t('status.restartScheduled', { round: selectedRound ? selectedRound.round : 'selected', time: formatClockTime(scheduledRestartTimestamp) }), true);
                     }
                     return;
                 }
@@ -2034,7 +2347,7 @@
                 }
 
                 if (Date.now() < scheduledResumeTimestamp) {
-                    updateStatus(`⏳ Resume scheduled for ${formatClockTime(scheduledResumeTimestamp)}`, true);
+                    updateStatus(t('status.resumeScheduled', { time: formatClockTime(scheduledResumeTimestamp) }), true);
                     return;
                 }
             }
@@ -2042,7 +2355,7 @@
             const resumeIndex = getResumeTargetRoundIndex();
             const resumeItem = schedule[resumeIndex];
             if (!resumeItem || resumeItem.isPause) {
-                updateStatus('⚠ No playable round available to resume', true);
+                updateStatus(t('status.noPlayableRound'), true);
                 return;
             }
 
@@ -2067,7 +2380,7 @@
             if (mode === 'realtime') {
                 playSound('gong');
             }
-            updateStatus('▶ Resumed', true);
+            updateStatus(t('status.resumed'), true);
             setToggleButtonLabel();
             setControlsForMode();
             setSettingsVisible(false);
@@ -2112,7 +2425,7 @@
             }
 
             if (item.isPause) {
-                if (item.teams === 'Group switch' || item.teams === 'Cycle break') {
+                if (item.pauseKind === 'group-switch' || item.pauseKind === 'cycle-break') {
                     return 'row-pause-major';
                 }
                 return 'row-pause-minor';
@@ -2150,9 +2463,9 @@
                 const actualIndex = startIndex + offset;
                 const durationStr = item.isFinish
                     ? ''
-                    : (item.isPause ? `${item.durationMinutes}m pause` : `${item.durationMinutes}m`);
+                    : (item.isPause ? t('schedule.durationPause', { min: item.durationMinutes }) : `${item.durationMinutes}m`);
                 const teamsStr = item.isFinish ? '' : item.teams;
-                const roundStr = item.isFinish ? 'Tournament finish' : item.round;
+                const roundStr = item.isFinish ? t('schedule.finishRow') : item.round;
                 const isCurrent = currentIndex >= 0 && actualIndex === currentIndex;
                 const rowThemeClass = getScheduleRowThemeClass(item);
                 const rowClasses = [rowThemeClass, isCurrent ? 'current' : ''].filter(Boolean).join(' ');
@@ -2202,7 +2515,7 @@
             scheduledRestartTimestamp = null;
             scheduledRestartRoundIndex = null;
             restartCountdownLastSecond = -1;
-            updateStatus('▶ Realtime tournament running...', true);
+            updateStatus(t('status.realtimeRunning'), true);
             setToggleButtonLabel();
             setSettingsVisible(false);
             setControlsForMode();
@@ -2257,7 +2570,7 @@
                             stageStartTime = Date.now() - Math.max(0, elapsedIntoItem) * 1000;
                             const previousItem = previousIndex >= 0 ? schedule[previousIndex] : null;
                             if (item.isFinish) {
-                                updateStatus('🏁 Finish step reached', false);
+                                updateStatus(t('status.finishReached'), false);
                             } else {
                                 if (!item.isPause) {
                                     playSound('gong');
@@ -2266,7 +2579,7 @@
                                 } else {
                                     playSound('start');
                                 }
-                                const eventType = item.isPause ? (item.teams === 'Group switch' ? '⏸ GROUP SWITCH' : '⏸ PAUSE') : '🔴 ROUND STARTED';
+                                const eventType = item.isPause ? (item.pauseKind === 'group-switch' ? t('status.groupSwitchEvent') : t('status.pauseEvent')) : t('status.roundStarted');
                                 updateStatus(`${eventType}: ${item.round}`, false);
                             }
                             lastCountdownSecond = -1;
@@ -2290,7 +2603,7 @@
                     if (timeDiff > 0 && timeDiff <= alertBefore && !hasAlerted[i]) {
                         hasAlerted[i] = true;
                         playSound('alert');
-                        updateStatus(`⏰ ${item.round} starting in ${Math.round(timeDiff)}s`, true);
+                        updateStatus(t('status.alertStarting', { round: item.round, seconds: Math.round(timeDiff) }), true);
                     }
                 }
 
@@ -2339,7 +2652,7 @@
                 currentIndex = schedule.length - 1;
                 currentStage = 'pause';
             }
-            updateStatus('🏁 Finished', true);
+            updateStatus(t('status.finished'), true);
             setToggleButtonLabel();
             setSettingsVisible(false);
             renderSchedule();
@@ -2364,10 +2677,10 @@
             if (stageLabel) {
                 stageLabel.className = 'stage-label';
                 stageLabel.classList.add('game');
-                stageLabel.textContent = '⏰ READY';
+                stageLabel.textContent = t('stage.ready');
             }
             if (timeCardHeading) {
-                timeCardHeading.textContent = isRealtimeWaiting ? 'Time Until Start' : 'Time Until Next';
+                timeCardHeading.textContent = isRealtimeWaiting ? t('heading.timeUntilStart') : t('heading.timeUntilNext');
             }
             if (timeUntilNext) {
                 timeUntilNext.textContent = isRealtimeWaiting ? timeUntilNext.textContent : '00:00';
@@ -2390,11 +2703,11 @@
                 const teamsCard = document.getElementById('teamsCard');
                 const nextRoundBox = document.getElementById('nextRound');
 
-                const isGroupSwitch = currentStage === 'pause' && current && current.teams === 'Group switch';
+                const isGroupSwitch = currentStage === 'pause' && current && current.pauseKind === 'group-switch';
 
                 if (isGroupSwitch && next) {
-                    titleElement.textContent = 'Group switch, next round';
-                    teamsTitleElement.textContent = 'Group switch, next teams';
+                    titleElement.textContent = t('heading.groupSwitchNextRound');
+                    teamsTitleElement.textContent = t('heading.groupSwitchNextTeams');
                     document.getElementById('currentRound').textContent = next.round;
                     document.getElementById('teamsPlaying').textContent = next.teams || '—';
                     teamsCard.classList.add('stage-group-switch');
@@ -2404,8 +2717,8 @@
                     nextRoundBox.classList.remove('stage-game');
                     nextRoundBox.classList.remove('stage-pause');
                 } else if (currentStage === 'pause' && next) {
-                    titleElement.textContent = 'Next Round';
-                    teamsTitleElement.textContent = 'Next Teams';
+                    titleElement.textContent = t('heading.nextRound');
+                    teamsTitleElement.textContent = t('heading.nextTeams');
                     document.getElementById('currentRound').textContent = next.round;
                     document.getElementById('teamsPlaying').textContent = next.teams || '—';
                     teamsCard.classList.add('stage-pause');
@@ -2415,8 +2728,8 @@
                     nextRoundBox.classList.remove('stage-game');
                     nextRoundBox.classList.remove('stage-group-switch');
                 } else {
-                    titleElement.textContent = 'Current Round';
-                    teamsTitleElement.textContent = 'Teams Playing';
+                    titleElement.textContent = t('heading.currentRound');
+                    teamsTitleElement.textContent = t('heading.teamsPlaying');
                     document.getElementById('currentRound').textContent = current.round;
                     document.getElementById('teamsPlaying').textContent = current.teams || '—';
                     teamsCard.classList.add('stage-game');
@@ -2432,8 +2745,8 @@
                 const teamsCard = document.getElementById('teamsCard');
                 const nextRoundBox = document.getElementById('nextRound');
 
-                titleElement.textContent = 'Next Round';
-                teamsTitleElement.textContent = 'Next Teams';
+                titleElement.textContent = t('heading.nextRound');
+                teamsTitleElement.textContent = t('heading.nextTeams');
                 document.getElementById('currentRound').textContent = next.round;
                 document.getElementById('teamsPlaying').textContent = next.teams || '—';
                 teamsCard.classList.add('stage-game');
@@ -2473,20 +2786,20 @@
                     timeUntilNext.style.fontWeight = '';
                 }
 
-                const isGroupSwitchPause = currentItem.isPause && currentItem.teams === 'Group switch';
+                const isGroupSwitchPause = currentItem.isPause && currentItem.pauseKind === 'group-switch';
 
                 if (stageType === 'game') {
                     timeCard.classList.add('stage-game');
                     stageLabel.classList.add('game');
-                    stageLabel.textContent = '🎮 GAME TIME';
+                    stageLabel.textContent = t('stage.gameTime');
                 } else if (isGroupSwitchPause) {
                     timeCard.classList.add('stage-group-switch');
                     stageLabel.classList.add('group-switch');
-                    stageLabel.textContent = '⏸ GROUP SWITCH';
+                    stageLabel.textContent = t('stage.groupSwitch');
                 } else {
                     timeCard.classList.add('stage-pause');
                     stageLabel.classList.add('pause');
-                    stageLabel.textContent = '⏸ TRANSITION';
+                    stageLabel.textContent = t('stage.transition');
                 }
 
                 // Add critical countdown effect when < 10 seconds
@@ -2511,7 +2824,7 @@
 
                 const timeCardHeading = document.querySelector('#timeCard h3');
                 if (timeCardHeading) {
-                    timeCardHeading.textContent = 'Time Until Next';
+                    timeCardHeading.textContent = t('heading.timeUntilNext');
                 }
 
                 // Always show as MM:SS format, background flashes during final 10 seconds
@@ -2519,7 +2832,7 @@
                     `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
                 document.getElementById('nextRoundInfo').textContent =
-                    `${next.round} at ${next.time} (${next.teams})`;
+                    t('nextRoundInfo.template', { round: next.round, time: next.time, teams: next.teams });
                 document.getElementById('nextRound').style.display = 'block';
             } else if (!isRunning) {
                 const isRealtimeWaiting = mode === 'realtime' && waitingForRealtimeStart && realtimeStartTimestamp !== null;
@@ -2539,8 +2852,8 @@
                     stageLabel.classList.add('game');
                 }
                 stageLabel.textContent = isRealtimeWaiting
-                    ? '⏳ START LOCK'
-                    : (isRealtimeScheduledResume ? '⏳ RESUME LOCK' : (isRealtimeScheduledRestart ? '⏳ RESTART LOCK' : '⏰ READY'));
+                    ? t('stage.startLock')
+                    : (isRealtimeScheduledResume ? t('stage.resumeLock') : (isRealtimeScheduledRestart ? t('stage.restartLock') : t('stage.ready')));
 
                 if (timeUntilNext) {
                     timeUntilNext.classList.remove('countdown-critical-value');
@@ -2591,10 +2904,10 @@
                 if (stageLabel) {
                     stageLabel.className = 'stage-label';
                     stageLabel.classList.add('lock');
-                    stageLabel.textContent = isCritical ? '⏳ STARTING SOON' : '⏳ START LOCK';
+                    stageLabel.textContent = isCritical ? t('stage.startingSoon') : t('stage.startLock');
                 }
                 if (timeCardHeading) {
-                    timeCardHeading.textContent = 'Time Until Start';
+                    timeCardHeading.textContent = t('heading.timeUntilStart');
                 }
                 if (timeUntilNext) {
                     timeUntilNext.classList.toggle('countdown-critical-value', isCritical);
@@ -2639,10 +2952,10 @@
                 if (stageLabel) {
                     stageLabel.className = 'stage-label';
                     stageLabel.classList.add('lock');
-                    stageLabel.textContent = isCritical ? '⏳ RESUMING SOON' : '⏳ RESUME LOCK';
+                    stageLabel.textContent = isCritical ? t('stage.resumingSoon') : t('stage.resumeLock');
                 }
                 if (timeCardHeading) {
-                    timeCardHeading.textContent = 'Time Until Resume';
+                    timeCardHeading.textContent = t('heading.timeUntilResume');
                 }
                 if (timeUntilNext) {
                     timeUntilNext.classList.toggle('countdown-critical-value', isCritical);
@@ -2687,10 +3000,10 @@
                 if (stageLabel) {
                     stageLabel.className = 'stage-label';
                     stageLabel.classList.add('lock');
-                    stageLabel.textContent = isCritical ? '⏳ RESTARTING SOON' : '⏳ RESTART LOCK';
+                    stageLabel.textContent = isCritical ? t('stage.restartingSoon') : t('stage.restartLock');
                 }
                 if (timeCardHeading) {
-                    timeCardHeading.textContent = 'Time Until Restart';
+                    timeCardHeading.textContent = t('heading.timeUntilRestart');
                 }
                 if (timeUntilNext) {
                     timeUntilNext.classList.toggle('countdown-critical-value', isCritical);
@@ -2718,12 +3031,12 @@
                 if (hasRunningStageCountdown) {
                     timeCard?.classList.remove('countdown-critical');
                     if (timeCardHeading) {
-                        timeCardHeading.textContent = 'Time Until Next';
+                        timeCardHeading.textContent = t('heading.timeUntilNext');
                     }
                 } else {
                     timeCard?.classList.remove('countdown-critical');
                     if (timeCardHeading) {
-                        timeCardHeading.textContent = 'Time Until Next';
+                        timeCardHeading.textContent = t('heading.timeUntilNext');
                     }
                     if (timeUntilNext) {
                         timeUntilNext.classList.remove('countdown-critical-value');
@@ -2809,7 +3122,7 @@
             scheduledResumeTimestamp = null;
             scheduledRestartTimestamp = null;
             scheduledRestartRoundIndex = null;
-            updateStatus('▶ Tournament running...', false);
+            updateStatus(t('status.testRunning'), false);
             setToggleButtonLabel();
             setSettingsVisible(false);
             setControlsForMode();
@@ -2820,7 +3133,7 @@
         function pauseTournament() {
             const currentItem = getCurrentScheduleItem();
             if (!currentItem || !currentItem.isPause) {
-                updateStatus('⏸ Pause is only available during scheduled breaks');
+                updateStatus(t('status.pauseUnavailable'));
                 return;
             }
             if (currentIndex >= 0 && tournamentStartOffset !== null) {
@@ -2836,9 +3149,9 @@
             scheduledRestartTimestamp = null;
             scheduledRestartRoundIndex = null;
             if (mode === 'realtime') {
-                updateStatus('⏸ Tournament paused. Press Resume to schedule the next full-minute start.', false);
+                updateStatus(t('status.pausedResumeHint'), false);
             } else {
-                updateStatus('⏸ Tournament paused', true);
+                updateStatus(t('status.paused'), true);
             }
             setToggleButtonLabel();
             setControlsForMode();
@@ -2889,7 +3202,7 @@
             ensureFutureStartTimeOnReset();
             regenerateSchedule(false);
 
-            updateStatus('🔄 Reset - Ready to start', true);
+            updateStatus(t('status.reset'), true);
             setToggleButtonLabel();
             setSettingsVisible(false);
             setSpeedButtonLabel();
@@ -2912,8 +3225,8 @@
             document.getElementById('stageLabel').textContent = '';
             
             // Reset headings
-            document.querySelector('#currentCard h3').textContent = 'Current Round';
-            document.querySelector('#teamsCard h3').textContent = 'Teams Playing';
+            document.querySelector('#currentCard h3').textContent = t('heading.currentRound');
+            document.querySelector('#teamsCard h3').textContent = t('heading.teamsPlaying');
             resetTimeCardDisplay();
             
             renderSchedule();
