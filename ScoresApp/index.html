@@ -56,6 +56,7 @@
       <input type="number" id="teamNumberInput" min="1" />
     </label>
     <button id="addTeamBtn">Voeg Team Toe</button>
+    <button id="cancelEditTeamBtn" style="display:none">Annuleer</button>
     <button id="deleteAllTeamsBtn" class="special-btn">Verwijder alle teams</button>
     <h3>Bestaande Teams</h3>
     <div id="teamsList"></div>
@@ -75,8 +76,13 @@
         <option value="Tijd">Tijd</option>
       </select>
     </label>
+    <label>
+      <span>Spel Nummer (optioneel):</span>
+      <input type="number" id="gameNumberInput" min="1" />
+    </label>
     <br />
     <button id="addGameBtn">Voeg Spel Toe</button>
+    <button id="cancelEditGameBtn" style="display:none">Annuleer</button>
     <button id="deleteAllGamesBtn" class="special-btn">Verwijder alle spellen</button>
     <h3>Bestaande Spellen</h3>
     <div id="gameList"></div>

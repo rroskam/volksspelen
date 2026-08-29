@@ -3,6 +3,8 @@ let teams = [];
 let games = [];
 let scores = {};
 let scoresBackup = {};
+let editingTeamNumber = null;
+let editingGameIndex = null;
 
 loadData();
 
@@ -66,6 +68,7 @@ const teamNameInput = document.getElementById('teamNameInput');
 const teamCategorySelect = document.getElementById('teamCategorySelect');
 const teamNumberInput = document.getElementById('teamNumberInput');
 const addTeamBtn = document.getElementById('addTeamBtn');
+const cancelEditTeamBtn = document.getElementById('cancelEditTeamBtn');
 
 /**
  * Toont het overzicht van alle teams in een tabel.
@@ -91,9 +94,9 @@ function renderTeams() {
     summaryHtml = `<div class="score-summary">Ontbrekende teamnummers: ${rangeString}</div>`;
   }
 
-  let tableHtml = '<table class="main-table"><thead><tr><th>Nr</th><th>Naam</th><th>Categorie</th><th>Verwijder</th></tr></thead><tbody>';
+  let tableHtml = '<table class="main-table"><thead><tr><th>Nr</th><th>Naam</th><th>Categorie</th><th>Bewerk</th><th>Verwijder</th></tr></thead><tbody>';
   teams.forEach(team => {
-    tableHtml += `<tr><td>${team.number}</td><td>${team.name}</td><td>${team.category}</td><td><button onclick="removeTeam(${team.number})">X</button></td></tr>`;
+    tableHtml += `<tr><td>${team.number}</td><td>${team.name}</td><td>${team.category}</td><td><button onclick="editTeam(${team.number})">Bewerk</button></td><td><button onclick="removeTeam(${team.number})">X</button></td></tr>`;
   });
   tableHtml += '</tbody></table>';
 
@@ -114,10 +117,14 @@ function addTeam() {
     return;
   }
 
-  // Automatisch teamnummer toewijzen als leeg
+  // Automatisch teamnummer toewijzen als leeg (niet tijdens bewerken)
   if (num === '') {
-    let maxNum = teams.reduce((max, t) => t.number > max ? t.number : max, 0);
-    num = maxNum + 1;
+    if (editingTeamNumber !== null) {
+      num = editingTeamNumber;
+    } else {
+      let maxNum = teams.reduce((max, t) => t.number > max ? t.number : max, 0);
+      num = maxNum + 1;
+    }
   } else {
     num = Number(num);
     if (!Number.isInteger(num) || num <= 0) {
@@ -127,10 +134,24 @@ function addTeam() {
     }
   }
 
-  if (teams.some(t => t.number === num)) {
+  if (teams.some(t => t.number === num && t.number !== editingTeamNumber)) {
     alert('Teamnummer bestaat al. Kies een ander nummer.');
     teamNumberInput.focus();
     return;
+  }
+
+  if (editingTeamNumber !== null) {
+    // Bestaand team bijwerken (eventueel met nieuw nummer)
+    teams = teams.filter(t => t.number !== editingTeamNumber);
+    if (num !== editingTeamNumber) {
+      Object.keys(scores).forEach(gameIndex => {
+        if (scores[gameIndex] && scores[gameIndex][editingTeamNumber] !== undefined) {
+          scores[gameIndex][num] = scores[gameIndex][editingTeamNumber];
+          delete scores[gameIndex][editingTeamNumber];
+        }
+      });
+    }
+    cancelEditTeam();
   }
 
   teams.push({ name: naam, category: cat, number: num });
@@ -145,6 +166,35 @@ function addTeam() {
 }
 
 /**
+ * Vult het formulier met de gegevens van een bestaand team zodat het bewerkt kan worden.
+ * @param {number} number - Het teamnummer dat bewerkt moet worden.
+ */
+function editTeam(number) {
+  const team = teams.find(t => t.number === number);
+  if (!team) return;
+
+  editingTeamNumber = number;
+  teamNameInput.value = team.name;
+  teamCategorySelect.value = team.category;
+  teamNumberInput.value = team.number;
+  addTeamBtn.textContent = 'Wijzig Team';
+  cancelEditTeamBtn.style.display = '';
+  teamNameInput.focus();
+}
+
+/**
+ * Annuleert het bewerken van een team en herstelt het formulier.
+ */
+function cancelEditTeam() {
+  editingTeamNumber = null;
+  teamNameInput.value = '';
+  teamNumberInput.value = '';
+  teamCategorySelect.selectedIndex = 0;
+  addTeamBtn.textContent = 'Voeg Team Toe';
+  cancelEditTeamBtn.style.display = 'none';
+}
+
+/**
  * Verwijdert een team en bijbehorende scores.
  * @param {number} number - Het teamnummer dat verwijderd moet worden.
  */
@@ -153,6 +203,7 @@ function removeTeam(number) {
   Object.keys(scores).forEach(gameIndex => {
     if (scores[gameIndex]) delete scores[gameIndex][number];
   });
+  if (editingTeamNumber === number) cancelEditTeam();
   renderTeams();
   renderGames();
   updateScoreTable();
@@ -161,6 +212,7 @@ function removeTeam(number) {
 
 // Eventlisteners voor team toevoegen
 addTeamBtn.addEventListener('click', addTeam);
+cancelEditTeamBtn.addEventListener('click', cancelEditTeam);
 teamNameInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTeam(); } });
 teamNumberInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTeam(); } });
 
@@ -168,7 +220,9 @@ teamNumberInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.pr
 
 const gameNameInput = document.getElementById('gameNameInput');
 const gameTypeSelect = document.getElementById('gameTypeSelect');
+const gameNumberInput = document.getElementById('gameNumberInput');
 const addGameBtn = document.getElementById('addGameBtn');
+const cancelEditGameBtn = document.getElementById('cancelEditGameBtn');
 
 /**
  * Toont het overzicht van alle spellen en vult de dropdown voor score-invoer.
@@ -178,13 +232,14 @@ function renderGames() {
   if (!container) return;
 
   // Bouw tabel met spellen
-  let html = '<table class="main-table"><thead><tr><th>Nr</th><th>Naam</th><th>Type</th><th>Verwijder</th></tr></thead><tbody>';
+  let html = '<table class="main-table"><thead><tr><th>Nr</th><th>Naam</th><th>Type</th><th>Bewerk</th><th>Verwijder</th></tr></thead><tbody>';
   games.forEach((game, index) => {
     if (!game) return;
     html += `<tr>
       <td>${index + 1}</td>
       <td>${game.name}</td>
       <td>${game.type}</td>
+      <td><button onclick="editGame(${index})">Bewerk</button></td>
       <td><button onclick="if(confirm('Spel &quot;${game.name}&quot; verwijderen?')) removeGame(${index})">X</button></td>
     </tr>`;
   });
@@ -206,25 +261,58 @@ function renderGames() {
 }
 
 /**
- * Voegt een nieuw spel toe op basis van de invoervelden.
+ * Voegt een nieuw spel toe op basis van de invoervelden, of werkt een bestaand spel bij.
  */
 function addGame() {
   const naam = gameNameInput.value.trim();
   const type = gameTypeSelect.value;
+  const rawNum = gameNumberInput.value.trim();
 
   if (!naam) {
     alert('Vul een spelnaam in.');
     return;
   }
 
-  // Zoek eerste vrije index
-  let insertIndex = games.findIndex(g => g === undefined);
-  if (insertIndex === -1) {
-    insertIndex = games.length;
+  let targetIndex;
+  if (rawNum === '') {
+    if (editingGameIndex !== null) {
+      targetIndex = editingGameIndex;
+    } else {
+      // Zoek eerste vrije index
+      targetIndex = games.findIndex(g => g === undefined);
+      if (targetIndex === -1) targetIndex = games.length;
+    }
+  } else {
+    const num = Number(rawNum);
+    if (!Number.isInteger(num) || num <= 0) {
+      alert('Vul een geldig positief spelnummer in.');
+      gameNumberInput.focus();
+      return;
+    }
+    targetIndex = num - 1;
   }
-  games[insertIndex] = { name: naam, type };
+
+  const isMove = editingGameIndex !== null && targetIndex !== editingGameIndex;
+  const occupiedBySomeoneElse = games[targetIndex] !== undefined && targetIndex !== editingGameIndex;
+  if (occupiedBySomeoneElse) {
+    if (!confirm(`Spelnummer ${targetIndex + 1} bestaat al ("${games[targetIndex].name}"). Overschrijven?`)) {
+      return;
+    }
+  }
+
+  if (editingGameIndex !== null) {
+    if (isMove) {
+      scores[targetIndex] = scores[editingGameIndex];
+      delete scores[editingGameIndex];
+      delete games[editingGameIndex];
+    }
+    cancelEditGame();
+  }
+
+  games[targetIndex] = { name: naam, type };
 
   gameNameInput.value = '';
+  gameNumberInput.value = '';
   gameNameInput.focus();
   renderGames();
   updateScoreTable();
@@ -232,7 +320,37 @@ function addGame() {
 }
 
 addGameBtn.addEventListener('click', addGame);
+cancelEditGameBtn.addEventListener('click', cancelEditGame);
 gameNameInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addGame(); } });
+
+/**
+ * Vult het formulier met de gegevens van een bestaand spel zodat het bewerkt kan worden.
+ * @param {number} index - Het spelindex dat bewerkt moet worden.
+ */
+function editGame(index) {
+  const game = games[index];
+  if (!game) return;
+
+  editingGameIndex = index;
+  gameNameInput.value = game.name;
+  gameTypeSelect.value = game.type;
+  gameNumberInput.value = index + 1;
+  addGameBtn.textContent = 'Wijzig Spel';
+  cancelEditGameBtn.style.display = '';
+  gameNameInput.focus();
+}
+
+/**
+ * Annuleert het bewerken van een spel en herstelt het formulier.
+ */
+function cancelEditGame() {
+  editingGameIndex = null;
+  gameNameInput.value = '';
+  gameNumberInput.value = '';
+  gameTypeSelect.selectedIndex = 0;
+  addGameBtn.textContent = 'Voeg Spel Toe';
+  cancelEditGameBtn.style.display = 'none';
+}
 
 /**
  * Verwijdert een spel en bijbehorende scores.
@@ -242,6 +360,7 @@ function removeGame(index) {
   if (index >= 0 && index < games.length) {
     delete games[index];
     delete scores[index];
+    if (editingGameIndex === index) cancelEditGame();
     renderGames();
     updateScoreTable();
     saveData?.();
