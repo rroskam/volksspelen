@@ -272,8 +272,12 @@
                 ? scheduledRestartRoundIndex
                 : fallbackIndex;
 
-            Array.from(select.options).forEach(option => {
-                option.textContent = option.dataset.label || option.textContent;
+            restartableItems.forEach(({ item, index }, optionIndex) => {
+                const option = select.options[optionIndex];
+                const label = `${item.round} - ${item.time} (${item.teams})`;
+                option.dataset.label = label;
+                option.textContent = label;
+                option.value = String(index);
             });
 
             const targetOptionExists = Array.from(select.options).some(option => option.value === String(targetIndex));
@@ -761,6 +765,21 @@
             setSettingsVisible(false);
             setMode(mode, true);
             updateSettingsToggle();
+        }
+
+        function translateScheduleLabels() {
+            schedule.forEach(item => {
+                if (item.isFinish) {
+                    item.round = t('pause.finish.round');
+                    item.teams = '';
+                } else if (item.isPause) {
+                    const pauseKindKey = item.pauseKind === 'group-switch'
+                        ? 'groupSwitch'
+                        : (item.pauseKind === 'cycle-break' ? 'cycleBreak' : 'transition');
+                    item.round = t(`pause.${pauseKindKey}.round`);
+                    item.teams = t(`pause.${pauseKindKey}.label`);
+                }
+            });
         }
 
         function regenerateSchedule(preserveState = false) {

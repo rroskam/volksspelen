@@ -269,7 +269,8 @@
             if (enBtn) enBtn.classList.toggle('active', currentLanguage === 'en');
             if (nlBtn) nlBtn.classList.toggle('active', currentLanguage === 'nl');
             applyStaticTranslations();
-            regenerateSchedule(true);
+            translateScheduleLabels();
+            renderSchedule();
             setToggleButtonLabel();
             setSpeedButtonLabel();
             updateCurrentRound();
