@@ -1274,7 +1274,7 @@
             const currentIsPauseBreak = !!currentItem && currentItem.isPause;
 
             if (isRunning) {
-                if (!currentIsPauseBreak) {
+                if (mode === 'realtime' && !currentIsPauseBreak) {
                     updateStatus(t('status.pauseUnavailable'), true);
                     return;
                 }
@@ -1413,7 +1413,8 @@
         function renderSchedule() {
             const body = document.getElementById('scheduleBody');
             const footer = document.getElementById('scheduleFooter');
-            if (!body || !footer) return;
+            const finishBlock = document.getElementById('scheduleFinish');
+            if (!body || !footer || !finishBlock) return;
 
             const pausedResumeIndex = mode === 'realtime' && !isRunning && currentIndex >= 0
                 ? getResumeTargetRoundIndex()
@@ -1421,29 +1422,32 @@
             const startIndex = scheduledRestartRoundIndex !== null
                 ? scheduledRestartRoundIndex
                 : (pausedResumeIndex >= 0 ? pausedResumeIndex : 0);
-            const visibleItems = schedule.slice(startIndex);
+            const visibleItems = schedule.slice(startIndex).filter(item => !item.isFinish);
+            const finishItem = schedule.find(item => item.isFinish);
 
             body.innerHTML = visibleItems.map((item, offset) => {
                 const actualIndex = startIndex + offset;
-                const durationStr = item.isFinish
-                    ? ''
-                    : (item.isPause ? t('schedule.durationPause', { min: item.durationMinutes }) : `${item.durationMinutes}m`);
-                const teamsStr = item.isFinish ? '' : item.teams;
-                const roundStr = item.isFinish ? t('schedule.finishRow') : item.round;
+                const durationStr = item.isPause
+                    ? t('schedule.durationPause', { min: item.durationMinutes })
+                    : `${item.durationMinutes}m`;
                 const isCurrent = currentIndex >= 0 && actualIndex === currentIndex;
                 const rowThemeClass = getScheduleRowThemeClass(item);
                 const rowClasses = [rowThemeClass, isCurrent ? 'current' : ''].filter(Boolean).join(' ');
                 return `
                     <tr id="row-${actualIndex}" class="${rowClasses}">
-                        <td>${roundStr}</td>
+                        <td>${item.round}</td>
                         <td>${item.time}</td>
                         <td>${durationStr}</td>
-                        <td>${teamsStr}</td>
+                        <td>${item.teams}</td>
                     </tr>
                 `;
             }).join('');
 
             footer.innerHTML = '';
+            finishBlock.hidden = !finishItem;
+            finishBlock.textContent = finishItem
+                ? `${t('schedule.finishRow')} · ${finishItem.time}`
+                : '';
         }
 
         function getConfiguredStartTimestamp() {
@@ -1656,8 +1660,12 @@
         }
 
         function updateCurrentRound() {
-            const current = schedule[currentIndex];
-            const next = schedule[currentIndex + 1];
+            const previewRestartIndex = mode === 'test' && !isRunning && !isFinished
+                ? scheduledRestartRoundIndex
+                : null;
+            const displayIndex = previewRestartIndex ?? currentIndex;
+            const current = schedule[displayIndex];
+            const next = schedule[displayIndex + 1];
             const now = new Date();
 
             // During pause, show next round; during game, show current
@@ -2095,21 +2103,25 @@
             setSettingsVisible(false);
             setControlsForMode();
             renderSchedule();
+            updateCurrentRound();
+            updateTimer();
             saveState();
         }
 
         function pauseTournament() {
             const currentItem = getCurrentScheduleItem();
-            if (!currentItem || !currentItem.isPause) {
+            if (!currentItem) {
+                updateStatus(t('status.pauseUnavailable'));
+                return;
+            }
+            if (mode === 'realtime' && !currentItem.isPause) {
                 updateStatus(t('status.pauseUnavailable'));
                 return;
             }
             if (currentIndex >= 0 && tournamentStartOffset !== null) {
                 const currentTotalSeconds = getTournamentTotalSecondsNow();
-                if (currentItem) {
-                    pausedElapsedSeconds = currentTotalSeconds - currentItem.startMinutes * 60;
-                    if (pausedElapsedSeconds < 0) pausedElapsedSeconds = 0;
-                }
+                pausedElapsedSeconds = currentTotalSeconds - currentItem.startMinutes * 60;
+                if (pausedElapsedSeconds < 0) pausedElapsedSeconds = 0;
             }
             isRunning = false;
             resumeOnNextMinute = false;

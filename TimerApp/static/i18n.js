@@ -1,5 +1,6 @@
         const I18N = {
             en: {
+                'app.title': '⏱ Tournament Timer',
                 'header.subtitle': 'Automatic round tracking with dynamic scheduling',
                 'nextRound.prefix': '📌 Next:',
                 'modeSwitch.label': 'Clock mode',
@@ -9,6 +10,8 @@
                 'status.ready': 'Ready to start',
                 'audioLock.banner': '🔇 Click anywhere once to enable sound after refresh',
                 'settings.title': '⚙ Settings',
+                'settings.tournamentOptions': 'Tournament options',
+                'settings.startRestart': 'Start & restart',
                 'settings.startsAt': 'Tournament starts at:',
                 'settings.gameDuration': 'Game duration:',
                 'settings.gameDuration.unit': 'minutes',
@@ -119,6 +122,7 @@
                 'status.reset': '🔄 Reset - Ready to start'
             },
             nl: {
+                'app.title': '⏱ Volksspelen Timer',
                 'header.subtitle': 'Automatische rondetracking met dynamische planning',
                 'nextRound.prefix': '📌 Volgende:',
                 'modeSwitch.label': 'Klokmodus',
@@ -128,7 +132,9 @@
                 'status.ready': 'Klaar om te starten',
                 'audioLock.banner': '🔇 Klik ergens om geluid in te schakelen na herladen',
                 'settings.title': '⚙ Instellingen',
-                'settings.startsAt': 'Toernooi start om:',
+                'settings.tournamentOptions': 'Volksspelen-opties',
+                'settings.startRestart': 'Start & herstart',
+                'settings.startsAt': 'Volksspelen start om:',
                 'settings.gameDuration': 'Speelduur:',
                 'settings.gameDuration.unit': 'minuten',
                 'settings.numberOfGames': 'Aantal spellen:',
@@ -183,9 +189,9 @@
                 'stage.gameTime': '🎮 SPEELTIJD',
                 'stage.groupSwitch': '⏸ GROEPSWISSEL',
                 'stage.transition': '⏸ OVERGANG',
-                'stage.startLock': '⏳ STARTVERGRENDELING',
-                'stage.resumeLock': '⏳ HERVATVERGRENDELING',
-                'stage.restartLock': '⏳ HERSTARTVERGRENDELING',
+                'stage.startLock': '⏳ START GELOCKT',
+                'stage.resumeLock': '⏳ HERVATTEN GELOCKT',
+                'stage.restartLock': '⏳ HERSTARTEN GELOCKT',
                 'stage.startingSoon': '⏳ START BINNENKORT',
                 'stage.resumingSoon': '⏳ HERVATTEN BINNENKORT',
                 'stage.restartingSoon': '⏳ HERSTARTEN BINNENKORT',
@@ -207,7 +213,7 @@
                 'pause.cycleBreak.round': 'Cycluspauze',
                 'pause.cycleBreak.label': 'Cycluspauze',
                 'pause.finish.round': 'Einde',
-                'schedule.finishRow': 'Einde toernooi',
+                'schedule.finishRow': 'Einde Volksspelen',
                 'schedule.durationPause': '{min}m pauze',
                 'status.resumeScheduled': '⏳ Hervatten gepland om {time}',
                 'status.waitingFor': '⏳ Wachten tot {time}...',
@@ -222,15 +228,15 @@
                 'status.resumeOriginalPassed': '⚠ Oorspronkelijke hervattijd is vandaag al verstreken',
                 'status.restartOriginalPassed': '⚠ Oorspronkelijke herstarttijd is vandaag al verstreken',
                 'status.restarting': '▶ Herstarten vanaf ronde {round}...',
-                'status.paused': '⏸ Toernooi gepauzeerd',
-                'status.pausedResumeHint': '⏸ Toernooi gepauzeerd. Druk op Hervatten om de volgende volle minuut te plannen.',
+                'status.paused': '⏸ Volksspelen gepauzeerd',
+                'status.pausedResumeHint': '⏸ Volksspelen gepauzeerd. Druk op Hervatten om de volgende volle minuut te plannen.',
                 'status.roundStarted': '🔴 RONDE GESTART',
                 'status.groupSwitchEvent': '⏸ GROEPSWISSEL',
                 'status.pauseEvent': '⏸ PAUZE',
                 'status.finishReached': '🏁 Eindstap bereikt',
                 'status.alertStarting': '⏰ {round} start over {seconds}s',
-                'status.realtimeRunning': '▶ Realtime toernooi loopt...',
-                'status.testRunning': '▶ Toernooi loopt...',
+                'status.realtimeRunning': '▶ Realtime Volksspelen loopt...',
+                'status.testRunning': '▶ Volksspelen loopt...',
                 'status.finished': '🏁 Afgerond',
                 'status.resumed': '▶ Hervat',
                 'status.runningRestored': '▶ Loopt (hersteld)',
@@ -238,7 +244,7 @@
                 'status.reset': '🔄 Reset - Klaar om te starten'
             }
         };
-        let currentLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'nl' ? 'nl' : 'en';
+        let currentLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'en' ? 'en' : 'nl';
 
         function t(key, params) {
             const dict = I18N[currentLanguage] || I18N.en;

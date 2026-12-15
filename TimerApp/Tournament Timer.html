@@ -302,10 +302,15 @@
             background: #cfd4da;
         }
 
-        .schedule-table tr.row-finish td {
+        .schedule-finish {
+            margin-top: 10px;
+            padding: 12px 16px;
             background: #d9e2ec;
+            border-left: 4px solid #1f3b57;
+            border-radius: 6px;
             color: #1f3b57;
             font-weight: 700;
+            text-align: center;
         }
 
         .schedule-table tr:hover td {
@@ -443,6 +448,34 @@
             margin-top: 20px;
         }
 
+        .settings-section + .settings-section {
+            border-top: 1px solid #d8dde3;
+            margin-top: 24px;
+            padding-top: 20px;
+        }
+
+        .settings-section h4,
+        .settings-section summary {
+            color: #333;
+            font-size: 1.05em;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .settings-section summary {
+            cursor: pointer;
+            list-style-position: outside;
+            margin-left: 18px;
+        }
+
+        .settings-section summary::marker {
+            color: #667eea;
+        }
+
+        .settings-section[open] summary {
+            margin-bottom: 12px;
+        }
+
         .settings-group {
             margin: 15px 0;
             display: flex;
@@ -550,20 +583,77 @@
         }
 
         @media (max-width: 768px) {
+            body {
+                align-items: flex-start;
+                padding: 10px;
+            }
+
             .container {
                 padding: 15px;
+                border-radius: 12px;
+            }
+
+            .header {
+                margin-bottom: 16px;
             }
 
             .header h1 {
-                font-size: 1.8em;
+                font-size: 1.65em;
+                padding-right: 44px;
+            }
+
+            .header p {
+                display: none;
             }
 
             .timer-display {
-                font-size: 3em;
+                font-size: 2.6em;
+                margin: 14px 0;
+                padding: 12px;
             }
 
             .current-round {
-                grid-template-columns: 1fr;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                margin: 14px 0;
+            }
+
+            .round-card {
+                min-height: 96px;
+                padding: 12px;
+            }
+
+            .round-card h3 {
+                font-size: 0.95em;
+                margin-bottom: 6px;
+            }
+
+            .round-card .value {
+                font-size: 1.55em;
+                min-height: 38px;
+            }
+
+            #timeCard {
+                grid-column: 1 / -1;
+                order: -1;
+            }
+
+            .next-round {
+                margin: 12px 0;
+                padding: 14px;
+            }
+
+            .mode-switch {
+                gap: 8px;
+            }
+
+            .controls {
+                gap: 8px;
+                margin: 14px 0 20px;
+            }
+
+            .controls button {
+                padding: 10px 14px;
             }
 
             .schedule {
@@ -572,16 +662,58 @@
 
             .schedule-table {
                 font-size: 0.9em;
+                table-layout: fixed;
             }
 
             .schedule-table th,
             .schedule-table td {
                 padding: 8px;
+                overflow-wrap: anywhere;
+            }
+
+            .schedule-table th:nth-child(1),
+            .schedule-table td:nth-child(1) {
+                width: 24%;
+            }
+
+            .schedule-table th:nth-child(2),
+            .schedule-table td:nth-child(2) {
+                width: 27%;
+            }
+
+            .schedule-table th:nth-child(3),
+            .schedule-table td:nth-child(3) {
+                width: 22%;
+            }
+
+            .schedule-table th:nth-child(4),
+            .schedule-table td:nth-child(4) {
+                width: 33%;
             }
 
             .settings-group {
                 flex-direction: column;
                 align-items: flex-start;
+            }
+
+            .fullscreen-btn {
+                top: auto;
+                right: 18px;
+                bottom: 18px;
+                width: 42px;
+                height: 42px;
+                padding: 0;
+                overflow: hidden;
+                white-space: nowrap;
+                color: transparent;
+                font-size: 0;
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+            }
+
+            .fullscreen-btn::before {
+                content: '⛶';
+                color: white;
+                font-size: 20px;
             }
         }
     </style>
@@ -591,7 +723,7 @@
 
     <div class="container">
         <div class="header">
-            <h1>⏱ Tournament Timer</h1>
+            <h1 data-i18n="app.title">⏱ Tournament Timer</h1>
             <p data-i18n="header.subtitle">Automatic round tracking with dynamic scheduling</p>
         </div>
 
@@ -654,21 +786,13 @@
 
         <div class="settings" id="settingsPanel" style="display: none;">
             <h3 style="margin-bottom: 15px;" data-i18n="settings.title">⚙ Settings</h3>
-            <div class="settings-group">
-                <label data-i18n="settings.startsAt">Tournament starts at:</label>
-                <div class="time-picker">
-                    <select id="startHour" aria-label="Hour">
-                        <option value="0">00</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option>
-                    </select>
-                    <span>:</span>
-                    <select id="startMinute" aria-label="Minute">
-                        <option value="0">00</option><option value="5">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option>
-                    </select>
-                </div>
-                <input type="hidden" id="tournamentStartTime" value="10:30">
-            </div>
-            <div class="settings-group">
-                <label data-i18n="settings.gameDuration">Game duration:</label>
+
+            <details class="settings-section tournament-options">
+                <summary>
+                    <span data-i18n="settings.tournamentOptions">Tournament options</span>
+                </summary>
+                <div class="settings-group">
+                    <label data-i18n="settings.gameDuration">Game duration:</label>
                 <input type="number" id="gameDuration" value="3" min="1" max="60" style="width: 80px;">
                 <span data-i18n="settings.gameDuration.unit">minutes</span>
             </div>
@@ -724,6 +848,26 @@
                 <button class="btn-secondary" onclick="testSound()" data-i18n="settings.testSound">🔊 Test</button>
             </div>
             <div class="settings-group">
+                <button class="btn-primary" onclick="regenerateSchedule()" data-i18n="settings.regenerate">↻ Regenerate Schedule</button>
+            </div>
+            </details>
+
+            <section class="settings-section" aria-labelledby="startRestartHeading">
+                <h4 id="startRestartHeading" data-i18n="settings.startRestart">Start & restart</h4>
+                <div class="settings-group">
+                    <label data-i18n="settings.startsAt">Tournament starts at:</label>
+                    <div class="time-picker">
+                        <select id="startHour" aria-label="Hour">
+                            <option value="0">00</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option>
+                        </select>
+                        <span>:</span>
+                        <select id="startMinute" aria-label="Minute">
+                            <option value="0">00</option><option value="5">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option>
+                        </select>
+                    </div>
+                    <input type="hidden" id="tournamentStartTime" value="10:30">
+                </div>
+            <div class="settings-group">
                 <label data-i18n="settings.restartFrom">Restart from round:</label>
                 <select id="restartRoundSelect" onchange="handleRestartRoundSelectionChange()"></select>
                 <span data-i18n="settings.restartFrom.unit">choose the round to restart from</span>
@@ -735,9 +879,7 @@
                 <button class="btn-secondary" id="restartOption3" onclick="scheduleRealtimeRestartOption(2)">Restart --:--</button>
                 <button class="btn-secondary" id="restartOptionOriginal" onclick="scheduleRealtimeRestartOriginal()" data-i18n="resumeOption.originalNone">Restart original --:--</button>
             </div>
-            <div class="settings-group">
-                <button class="btn-primary" onclick="regenerateSchedule()" data-i18n="settings.regenerate">↻ Regenerate Schedule</button>
-            </div>
+            </section>
         </div>
 
         <div class="schedule">
@@ -753,6 +895,7 @@
                 <tbody id="scheduleBody"></tbody>
                 <tfoot id="scheduleFooter"></tfoot>
             </table>
+            <div class="schedule-finish" id="scheduleFinish" hidden></div>
         </div>
 
         <div class="version-footer" id="versionFooter"></div>
@@ -770,10 +913,11 @@
         const STORAGE_KEY = 'tournamentTimerV3State';
         const LANGUAGE_STORAGE_KEY = 'tournamentTimerLanguage';
         // Bumped by the pre-commit hook (see .git/hooks/pre-commit) on every commit that touches this file.
-        const APP_VERSION = '1.0.6';
-        const BUILD_DATE = '2026-12-15';
+        const APP_VERSION = '1.0.7';
+        const BUILD_DATE = '2026-12-16';
         const I18N = {
             en: {
+                'app.title': '⏱ Tournament Timer',
                 'header.subtitle': 'Automatic round tracking with dynamic scheduling',
                 'nextRound.prefix': '📌 Next:',
                 'modeSwitch.label': 'Clock mode',
@@ -783,6 +927,8 @@
                 'status.ready': 'Ready to start',
                 'audioLock.banner': '🔇 Click anywhere once to enable sound after refresh',
                 'settings.title': '⚙ Settings',
+                'settings.tournamentOptions': 'Tournament options',
+                'settings.startRestart': 'Start & restart',
                 'settings.startsAt': 'Tournament starts at:',
                 'settings.gameDuration': 'Game duration:',
                 'settings.gameDuration.unit': 'minutes',
@@ -893,6 +1039,7 @@
                 'status.reset': '🔄 Reset - Ready to start'
             },
             nl: {
+                'app.title': '⏱ Volksspelen Timer',
                 'header.subtitle': 'Automatische rondetracking met dynamische planning',
                 'nextRound.prefix': '📌 Volgende:',
                 'modeSwitch.label': 'Klokmodus',
@@ -902,7 +1049,9 @@
                 'status.ready': 'Klaar om te starten',
                 'audioLock.banner': '🔇 Klik ergens om geluid in te schakelen na herladen',
                 'settings.title': '⚙ Instellingen',
-                'settings.startsAt': 'Toernooi start om:',
+                'settings.tournamentOptions': 'Volksspelen-opties',
+                'settings.startRestart': 'Start & herstart',
+                'settings.startsAt': 'Volksspelen start om:',
                 'settings.gameDuration': 'Speelduur:',
                 'settings.gameDuration.unit': 'minuten',
                 'settings.numberOfGames': 'Aantal spellen:',
@@ -957,9 +1106,9 @@
                 'stage.gameTime': '🎮 SPEELTIJD',
                 'stage.groupSwitch': '⏸ GROEPSWISSEL',
                 'stage.transition': '⏸ OVERGANG',
-                'stage.startLock': '⏳ STARTVERGRENDELING',
-                'stage.resumeLock': '⏳ HERVATVERGRENDELING',
-                'stage.restartLock': '⏳ HERSTARTVERGRENDELING',
+                'stage.startLock': '⏳ START GELOCKT',
+                'stage.resumeLock': '⏳ HERVATTEN GELOCKT',
+                'stage.restartLock': '⏳ HERSTARTEN GELOCKT',
                 'stage.startingSoon': '⏳ START BINNENKORT',
                 'stage.resumingSoon': '⏳ HERVATTEN BINNENKORT',
                 'stage.restartingSoon': '⏳ HERSTARTEN BINNENKORT',
@@ -981,7 +1130,7 @@
                 'pause.cycleBreak.round': 'Cycluspauze',
                 'pause.cycleBreak.label': 'Cycluspauze',
                 'pause.finish.round': 'Einde',
-                'schedule.finishRow': 'Einde toernooi',
+                'schedule.finishRow': 'Einde Volksspelen',
                 'schedule.durationPause': '{min}m pauze',
                 'status.resumeScheduled': '⏳ Hervatten gepland om {time}',
                 'status.waitingFor': '⏳ Wachten tot {time}...',
@@ -996,15 +1145,15 @@
                 'status.resumeOriginalPassed': '⚠ Oorspronkelijke hervattijd is vandaag al verstreken',
                 'status.restartOriginalPassed': '⚠ Oorspronkelijke herstarttijd is vandaag al verstreken',
                 'status.restarting': '▶ Herstarten vanaf ronde {round}...',
-                'status.paused': '⏸ Toernooi gepauzeerd',
-                'status.pausedResumeHint': '⏸ Toernooi gepauzeerd. Druk op Hervatten om de volgende volle minuut te plannen.',
+                'status.paused': '⏸ Volksspelen gepauzeerd',
+                'status.pausedResumeHint': '⏸ Volksspelen gepauzeerd. Druk op Hervatten om de volgende volle minuut te plannen.',
                 'status.roundStarted': '🔴 RONDE GESTART',
                 'status.groupSwitchEvent': '⏸ GROEPSWISSEL',
                 'status.pauseEvent': '⏸ PAUZE',
                 'status.finishReached': '🏁 Eindstap bereikt',
                 'status.alertStarting': '⏰ {round} start over {seconds}s',
-                'status.realtimeRunning': '▶ Realtime toernooi loopt...',
-                'status.testRunning': '▶ Toernooi loopt...',
+                'status.realtimeRunning': '▶ Realtime Volksspelen loopt...',
+                'status.testRunning': '▶ Volksspelen loopt...',
                 'status.finished': '🏁 Afgerond',
                 'status.resumed': '▶ Hervat',
                 'status.runningRestored': '▶ Loopt (hersteld)',
@@ -1012,7 +1161,7 @@
                 'status.reset': '🔄 Reset - Klaar om te starten'
             }
         };
-        let currentLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'nl' ? 'nl' : 'en';
+        let currentLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'en' ? 'en' : 'nl';
 
         function t(key, params) {
             const dict = I18N[currentLanguage] || I18N.en;
@@ -2330,7 +2479,7 @@
             const currentIsPauseBreak = !!currentItem && currentItem.isPause;
 
             if (isRunning) {
-                if (!currentIsPauseBreak) {
+                if (mode === 'realtime' && !currentIsPauseBreak) {
                     updateStatus(t('status.pauseUnavailable'), true);
                     return;
                 }
@@ -2469,7 +2618,8 @@
         function renderSchedule() {
             const body = document.getElementById('scheduleBody');
             const footer = document.getElementById('scheduleFooter');
-            if (!body || !footer) return;
+            const finishBlock = document.getElementById('scheduleFinish');
+            if (!body || !footer || !finishBlock) return;
 
             const pausedResumeIndex = mode === 'realtime' && !isRunning && currentIndex >= 0
                 ? getResumeTargetRoundIndex()
@@ -2477,29 +2627,32 @@
             const startIndex = scheduledRestartRoundIndex !== null
                 ? scheduledRestartRoundIndex
                 : (pausedResumeIndex >= 0 ? pausedResumeIndex : 0);
-            const visibleItems = schedule.slice(startIndex);
+            const visibleItems = schedule.slice(startIndex).filter(item => !item.isFinish);
+            const finishItem = schedule.find(item => item.isFinish);
 
             body.innerHTML = visibleItems.map((item, offset) => {
                 const actualIndex = startIndex + offset;
-                const durationStr = item.isFinish
-                    ? ''
-                    : (item.isPause ? t('schedule.durationPause', { min: item.durationMinutes }) : `${item.durationMinutes}m`);
-                const teamsStr = item.isFinish ? '' : item.teams;
-                const roundStr = item.isFinish ? t('schedule.finishRow') : item.round;
+                const durationStr = item.isPause
+                    ? t('schedule.durationPause', { min: item.durationMinutes })
+                    : `${item.durationMinutes}m`;
                 const isCurrent = currentIndex >= 0 && actualIndex === currentIndex;
                 const rowThemeClass = getScheduleRowThemeClass(item);
                 const rowClasses = [rowThemeClass, isCurrent ? 'current' : ''].filter(Boolean).join(' ');
                 return `
                     <tr id="row-${actualIndex}" class="${rowClasses}">
-                        <td>${roundStr}</td>
+                        <td>${item.round}</td>
                         <td>${item.time}</td>
                         <td>${durationStr}</td>
-                        <td>${teamsStr}</td>
+                        <td>${item.teams}</td>
                     </tr>
                 `;
             }).join('');
 
             footer.innerHTML = '';
+            finishBlock.hidden = !finishItem;
+            finishBlock.textContent = finishItem
+                ? `${t('schedule.finishRow')} · ${finishItem.time}`
+                : '';
         }
 
         function getConfiguredStartTimestamp() {
@@ -2712,8 +2865,12 @@
         }
 
         function updateCurrentRound() {
-            const current = schedule[currentIndex];
-            const next = schedule[currentIndex + 1];
+            const previewRestartIndex = mode === 'test' && !isRunning && !isFinished
+                ? scheduledRestartRoundIndex
+                : null;
+            const displayIndex = previewRestartIndex ?? currentIndex;
+            const current = schedule[displayIndex];
+            const next = schedule[displayIndex + 1];
             const now = new Date();
 
             // During pause, show next round; during game, show current
@@ -3151,21 +3308,25 @@
             setSettingsVisible(false);
             setControlsForMode();
             renderSchedule();
+            updateCurrentRound();
+            updateTimer();
             saveState();
         }
 
         function pauseTournament() {
             const currentItem = getCurrentScheduleItem();
-            if (!currentItem || !currentItem.isPause) {
+            if (!currentItem) {
+                updateStatus(t('status.pauseUnavailable'));
+                return;
+            }
+            if (mode === 'realtime' && !currentItem.isPause) {
                 updateStatus(t('status.pauseUnavailable'));
                 return;
             }
             if (currentIndex >= 0 && tournamentStartOffset !== null) {
                 const currentTotalSeconds = getTournamentTotalSecondsNow();
-                if (currentItem) {
-                    pausedElapsedSeconds = currentTotalSeconds - currentItem.startMinutes * 60;
-                    if (pausedElapsedSeconds < 0) pausedElapsedSeconds = 0;
-                }
+                pausedElapsedSeconds = currentTotalSeconds - currentItem.startMinutes * 60;
+                if (pausedElapsedSeconds < 0) pausedElapsedSeconds = 0;
             }
             isRunning = false;
             resumeOnNextMinute = false;
