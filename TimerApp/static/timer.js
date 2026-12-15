@@ -2057,6 +2057,8 @@
                 return;
             }
 
+            const restartIndex = scheduledRestartRoundIndex;
+            const restartRound = restartIndex !== null ? schedule[restartIndex] : null;
             const startTimeStr = document.getElementById('tournamentStartTime').value;
             const { hours, minutes } = parseTimeInputValue(startTimeStr);
             const startTimeMinutes = hours * 60 + minutes;
@@ -2066,13 +2068,15 @@
             const nowSeconds = now.getSeconds();
             const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0).getTime();
 
-            const offsetMinutes = (startTimeMinutes - nowMinutes) * 60 - nowSeconds;
+            const offsetMinutes = restartRound
+                ? (restartRound.startMinutes - nowMinutes) * 60 - nowSeconds
+                : (startTimeMinutes - nowMinutes) * 60 - nowSeconds;
             tournamentBaseMidnightTimestamp = midnight;
             tournamentStartOffset = offsetMinutes * 1000;
             simulationBaseRealTime = now.getTime();
 
             isRunning = true;
-            currentIndex = -1;
+            currentIndex = restartIndex ?? -1;
             hasAlerted = {};
             stageStartTime = now.getTime();
             currentStage = 'game';
