@@ -380,16 +380,26 @@
         }
 
         .language-switch {
-            margin: 4px 0 0;
+            margin: 0 0 0 12px;
         }
 
-        .version-footer {
-            text-align: center;
-            color: #999;
-            font-size: 0.8em;
+        .app-footer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px 8px;
             margin-top: 20px;
             padding-top: 10px;
             border-top: 1px solid #eee;
+            text-align: center;
+            color: #999;
+            font-size: 0.8em;
+        }
+
+        .app-footer-subtitle,
+        .version-footer {
+            min-width: 0;
         }
 
         button {
@@ -594,10 +604,6 @@
                 padding-right: 44px;
             }
 
-            .header p {
-                display: none;
-            }
-
             .timer-display {
                 font-size: 2.6em;
                 margin: 14px 0;
@@ -637,6 +643,11 @@
 
             .mode-switch {
                 gap: 8px;
+            }
+
+            .mode-switch .language-switch {
+                flex-basis: 100%;
+                margin: 4px 0 0;
             }
 
             .controls {
@@ -706,5 +717,12 @@
                 content: '⛶';
                 color: white;
                 font-size: 20px;
+            }
+        }
+
+        @media (min-width: 600px) and (max-width: 768px) {
+            .mode-switch .language-switch {
+                flex-basis: auto;
+                margin: 0 0 0 8px;
             }
         }

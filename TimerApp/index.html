@@ -13,7 +13,6 @@
     <div class="container">
         <div class="header">
             <h1 data-i18n="app.title">⏱ Tournament Timer</h1>
-            <p data-i18n="header.subtitle">Automatic round tracking with dynamic scheduling</p>
         </div>
 
         <div class="timer-display" id="timerDisplay">00:00:00</div>
@@ -44,13 +43,12 @@
                 <button class="mode-btn active" id="modeTestBtn" onclick="setMode('test')" data-i18n="mode.test">Test</button>
                 <button class="mode-btn" id="modeRealtimeBtn" onclick="setMode('realtime')" data-i18n="mode.realtime">Realtime</button>
             </div>
-        </div>
-
-        <div class="mode-switch language-switch">
-            <span class="label" data-i18n="language.label">Language</span>
-            <div class="mode-toggle">
-                <button class="mode-btn active" id="langEnBtn" onclick="setLanguage('en')">EN</button>
-                <button class="mode-btn" id="langNlBtn" onclick="setLanguage('nl')">NL</button>
+            <div class="mode-switch language-switch">
+                <span class="label" data-i18n="language.label">Language</span>
+                <div class="mode-toggle">
+                    <button class="mode-btn active" id="langEnBtn" onclick="setLanguage('en')">EN</button>
+                    <button class="mode-btn" id="langNlBtn" onclick="setLanguage('nl')">NL</button>
+                </div>
             </div>
         </div>
 
@@ -187,7 +185,10 @@
             <div class="schedule-finish" id="scheduleFinish" hidden></div>
         </div>
 
-        <div class="version-footer" id="versionFooter"></div>
+        <footer class="app-footer">
+            <span class="app-footer-subtitle" data-i18n="header.subtitle">Automatic round tracking with dynamic scheduling</span>
+            <span class="version-footer" id="versionFooter"></span>
+        </footer>
     </div>
 
     <script src="static/version.js"></script>

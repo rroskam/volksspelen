@@ -388,16 +388,26 @@
         }
 
         .language-switch {
-            margin: 4px 0 0;
+            margin: 0 0 0 12px;
         }
 
-        .version-footer {
-            text-align: center;
-            color: #999;
-            font-size: 0.8em;
+        .app-footer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px 8px;
             margin-top: 20px;
             padding-top: 10px;
             border-top: 1px solid #eee;
+            text-align: center;
+            color: #999;
+            font-size: 0.8em;
+        }
+
+        .app-footer-subtitle,
+        .version-footer {
+            min-width: 0;
         }
 
         button {
@@ -602,10 +612,6 @@
                 padding-right: 44px;
             }
 
-            .header p {
-                display: none;
-            }
-
             .timer-display {
                 font-size: 2.6em;
                 margin: 14px 0;
@@ -645,6 +651,11 @@
 
             .mode-switch {
                 gap: 8px;
+            }
+
+            .mode-switch .language-switch {
+                flex-basis: 100%;
+                margin: 4px 0 0;
             }
 
             .controls {
@@ -716,6 +727,13 @@
                 font-size: 20px;
             }
         }
+
+        @media (min-width: 600px) and (max-width: 768px) {
+            .mode-switch .language-switch {
+                flex-basis: auto;
+                margin: 0 0 0 8px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -724,7 +742,6 @@
     <div class="container">
         <div class="header">
             <h1 data-i18n="app.title">⏱ Tournament Timer</h1>
-            <p data-i18n="header.subtitle">Automatic round tracking with dynamic scheduling</p>
         </div>
 
         <div class="timer-display" id="timerDisplay">00:00:00</div>
@@ -755,13 +772,12 @@
                 <button class="mode-btn active" id="modeTestBtn" onclick="setMode('test')" data-i18n="mode.test">Test</button>
                 <button class="mode-btn" id="modeRealtimeBtn" onclick="setMode('realtime')" data-i18n="mode.realtime">Realtime</button>
             </div>
-        </div>
-
-        <div class="mode-switch language-switch">
-            <span class="label" data-i18n="language.label">Language</span>
-            <div class="mode-toggle">
-                <button class="mode-btn active" id="langEnBtn" onclick="setLanguage('en')">EN</button>
-                <button class="mode-btn" id="langNlBtn" onclick="setLanguage('nl')">NL</button>
+            <div class="mode-switch language-switch">
+                <span class="label" data-i18n="language.label">Language</span>
+                <div class="mode-toggle">
+                    <button class="mode-btn active" id="langEnBtn" onclick="setLanguage('en')">EN</button>
+                    <button class="mode-btn" id="langNlBtn" onclick="setLanguage('nl')">NL</button>
+                </div>
             </div>
         </div>
 
@@ -898,7 +914,10 @@
             <div class="schedule-finish" id="scheduleFinish" hidden></div>
         </div>
 
-        <div class="version-footer" id="versionFooter"></div>
+        <footer class="app-footer">
+            <span class="app-footer-subtitle" data-i18n="header.subtitle">Automatic round tracking with dynamic scheduling</span>
+            <span class="version-footer" id="versionFooter"></span>
+        </footer>
     </div>
 
     <script>
@@ -913,7 +932,7 @@
         const STORAGE_KEY = 'tournamentTimerV3State';
         const LANGUAGE_STORAGE_KEY = 'tournamentTimerLanguage';
         // Bumped by the pre-commit hook (see .git/hooks/pre-commit) on every commit that touches this file.
-        const APP_VERSION = '1.0.7';
+        const APP_VERSION = '1.0.8';
         const BUILD_DATE = '2026-12-16';
         const I18N = {
             en: {
