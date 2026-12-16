@@ -747,8 +747,12 @@
             document.addEventListener('click', unlockHandler);
             document.addEventListener('touchstart', unlockHandler, { passive: true });
             document.addEventListener('keydown', unlockHandler);
-            window.addEventListener('focus', unlockHandler);
-            window.addEventListener('pageshow', unlockHandler);
+            const resumePageHandlers = () => {
+                unlockHandler();
+                syncScreenWakeLock();
+            };
+            window.addEventListener('focus', resumePageHandlers);
+            window.addEventListener('pageshow', resumePageHandlers);
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden) unlockHandler();
                 syncScreenWakeLock();
@@ -803,6 +807,7 @@
             setSettingsVisible(false);
             setMode(mode, true);
             updateSettingsToggle();
+            syncScreenWakeLock();
         }
 
         function translateScheduleLabels() {

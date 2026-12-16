@@ -932,7 +932,7 @@
         const STORAGE_KEY = 'tournamentTimerV3State';
         const LANGUAGE_STORAGE_KEY = 'tournamentTimerLanguage';
         // Bumped by the pre-commit hook (see .git/hooks/pre-commit) on every commit that touches this file.
-        const APP_VERSION = '1.0.9';
+        const APP_VERSION = '1.0.10';
         const BUILD_DATE = '2026-12-16';
         const I18N = {
             en: {
@@ -1971,8 +1971,12 @@
             document.addEventListener('click', unlockHandler);
             document.addEventListener('touchstart', unlockHandler, { passive: true });
             document.addEventListener('keydown', unlockHandler);
-            window.addEventListener('focus', unlockHandler);
-            window.addEventListener('pageshow', unlockHandler);
+            const resumePageHandlers = () => {
+                unlockHandler();
+                syncScreenWakeLock();
+            };
+            window.addEventListener('focus', resumePageHandlers);
+            window.addEventListener('pageshow', resumePageHandlers);
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden) unlockHandler();
                 syncScreenWakeLock();
@@ -2027,6 +2031,7 @@
             setSettingsVisible(false);
             setMode(mode, true);
             updateSettingsToggle();
+            syncScreenWakeLock();
         }
 
         function translateScheduleLabels() {
