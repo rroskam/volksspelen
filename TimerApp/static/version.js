@@ -9,5 +9,5 @@
         const STORAGE_KEY = 'tournamentTimerV3State';
         const LANGUAGE_STORAGE_KEY = 'tournamentTimerLanguage';
         // Bumped by the repository pre-commit hook on every commit.
-        const APP_VERSION = '1.0.11';
+        const APP_VERSION = '1.0.12';
         const BUILD_DATE = '2026-12-16';
