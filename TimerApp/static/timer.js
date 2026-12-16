@@ -49,6 +49,43 @@
         let startFlashAlerted = false;
         let resumeFlashAlerted = false;
         let restartFlashAlerted = false;
+        let screenWakeLock = null;
+        let screenWakeLockRequestPending = false;
+
+        async function syncScreenWakeLock() {
+            if (!('wakeLock' in navigator)) return;
+
+            if (!isRunning || document.hidden) {
+                const lock = screenWakeLock;
+                screenWakeLock = null;
+                if (lock && !lock.released) {
+                    await lock.release().catch(() => {});
+                }
+                return;
+            }
+
+            if (screenWakeLock && !screenWakeLock.released) return;
+            if (screenWakeLockRequestPending) return;
+
+            screenWakeLockRequestPending = true;
+            try {
+                const lock = await navigator.wakeLock.request('screen');
+                if (!isRunning || document.hidden) {
+                    await lock.release();
+                    return;
+                }
+
+                screenWakeLock = lock;
+                lock.addEventListener('release', () => {
+                    if (screenWakeLock === lock) screenWakeLock = null;
+                    if (isRunning && !document.hidden) syncScreenWakeLock();
+                }, { once: true });
+            } catch (error) {
+                screenWakeLock = null;
+            } finally {
+                screenWakeLockRequestPending = false;
+            }
+        }
 
         function normalizeTimeInput(rawValue) {
             const value = String(rawValue || '').trim();
@@ -714,6 +751,7 @@
             window.addEventListener('pageshow', unlockHandler);
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden) unlockHandler();
+                syncScreenWakeLock();
             });
             unlockAudioIfNeeded();
             updateAudioLockBanner();
@@ -1086,6 +1124,7 @@
             updateSettingsToggle();
             updateRealtimeResumeOptions();
             updateRealtimeRestartOptions();
+            syncScreenWakeLock();
         }
 
         function setMode(nextMode, skipReset = false) {
