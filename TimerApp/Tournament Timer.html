@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Tournament Timer">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+DQogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjNjY3ZWVhIi8+DQogIDx0ZXh0IHg9IjMyIiB5PSI0OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSI0OCIgZm9udC1mYW1pbHk9IlNlZ2dlb1VJIFN5bWJvbCwgQXJpYWwgVW5pY29kZSBNUywgc2Fucy1zZXJpZiI+4o+xPC90ZXh0Pg0KPC9zdmc+DQo=">
     <title>Tournament Timer</title>
     <style>
@@ -932,8 +940,8 @@
         const STORAGE_KEY = 'tournamentTimerV3State';
         const LANGUAGE_STORAGE_KEY = 'tournamentTimerLanguage';
         // Bumped by the repository pre-commit hook on every commit.
-        const APP_VERSION = '1.0.12';
-        const BUILD_DATE = '2026-12-16';
+        const APP_VERSION = '1.0.13';
+        const BUILD_DATE = '2026-12-27';
         const I18N = {
             en: {
                 'app.title': '⏱ Tournament Timer',
@@ -3621,6 +3629,13 @@
 
         // Start the app
         init();
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
     </script>
 </body>
 </html>
