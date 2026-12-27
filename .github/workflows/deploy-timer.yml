@@ -1,4 +1,4 @@
-name: Deploy Tournament Timer PWA
+name: Deploy Volksspelen apps
 
 on:
   push:
@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - 'TimerApp/**'
+      - 'ScoresApp/**'
+      - 'public/**'
       - '.github/workflows/deploy-timer.yml'
   workflow_dispatch:
 
@@ -31,10 +33,20 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Timer app
+      - name: Build Pages site
+        shell: bash
+        run: |
+          rm -rf site
+          mkdir -p site/TimerApp site/ScoresApp
+          cp public/index.html site/index.html
+          cp -a TimerApp/. site/TimerApp/
+          cp -a ScoresApp/. site/ScoresApp/
+          touch site/.nojekyll
+
+      - name: Upload Volksspelen apps
         uses: actions/upload-pages-artifact@v3
         with:
-          path: TimerApp
+          path: site
 
       - name: Deploy to GitHub Pages
         id: deployment
